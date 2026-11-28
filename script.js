@@ -403,13 +403,13 @@ function initShooterGame() {
   const scoreEl = document.getElementById("shootScore");
 
   const loveNotes = [
-    "I love you! 💚",
+    "I love you!",
     "You're so cute!",
-    "My favorite person ♡",
-    "Happy monthsary!",
+    "My favorite person",
+    "Happy monthsary, sayang!",
     "So lucky to have you",
-    "Love you endlessly 🌿",
-    "My safe place ✨"
+    "Love you endlessly",
+    "My safe place"
   ];
 
   let score = 0;
@@ -445,7 +445,7 @@ function initShooterGame() {
     // Spawn love yang turun
     spawnCounter++;
     if (spawnCounter % 48 === 0) {
-      const icons = ["💚", "💗", "💕", "🌿"];
+      const icons = ["💚", "💚", "💚", "💚"];
       targets.push({
         x: 32 + Math.random() * (canvas.width - 64),
         y: -20,
@@ -527,7 +527,7 @@ function initShooterGame() {
 function initCollectGame() {
   const container = document.getElementById("gameContainer");
   foundHearts = new Set();
-  const icons = ["🌿", "💚", "🍀", "✿", "🌱", "💚", "🍃", "♡"];
+  const icons = ["💚", "💚", "💚", "💚", "💚", "💚", "💚", "💚"];
   container.innerHTML = `
     <div class="game-area">
       <p id="gameStatus" style="font-weight:700;">0 / 8 charms collected</p>
@@ -564,7 +564,7 @@ const heartLayer = document.querySelector(".floating-hearts");
 function makeFloatingHeart() {
   const el = document.createElement("span");
   el.className = "float-heart";
-  const symbols = ["♡", "✿", "🍃", "🌿"];
+  const symbols = ["💚", "💚", "💚", "💚"];
   el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
   el.style.left = Math.random() * 100 + "%";
   el.style.fontSize = (14 + Math.random() * 18) + "px";
