@@ -7,6 +7,11 @@ const screens = {
 const featureContent = document.getElementById("featureContent");
 const featureFileName = document.getElementById("featureFileName");
 
+if (featureFileName) {
+  featureFileName.textContent = "";
+  featureFileName.style.display = "none";
+}
+
 let currentScreen = "welcome";
 let activeAnimationId = null;
 let activeGameTimer = null;
@@ -95,6 +100,7 @@ while (reasons.length < 100) {
 let reasonIndex = 0;
 let lovedReasons = new Set();
 let unlockedStage = 1; // 1 = Lv.1, 2 = Lv.2, 3 = Lv.3, 4 = Best Girlfriend Award
+let wsSessionRotated = false;
 
 function openFeature(feature) {
   showScreen("feature");
@@ -105,13 +111,11 @@ function openFeature(feature) {
     featureContent.classList.add("fade-panel");
 
     if (feature === "letter") {
-      featureFileName.textContent = "01_love_letter.txt";
       featureContent.innerHTML = `
         <h1 class="feature-title">A letter for you 💌</h1>
         <p class="feature-subtitle">Some words written straight from my heart.</p>
         <div class="letter-paper">${escapeHTML(letter)}</div>`;
     } else if (feature === "flowers") {
-      featureFileName.textContent = "02_lily_garden.exe";
       featureContent.innerHTML = `
         <p class="eyebrow" style="display:table; margin: 0 auto 8px;">a little garden made just for you</p>
         <h1 class="feature-title">Blooming Lilies for You 🪷</h1>
@@ -124,11 +128,9 @@ function openFeature(feature) {
         </div>`;
       startLilyGarden();
     } else if (feature === "reasons") {
-      featureFileName.textContent = "03_100_reasons.txt";
       reasonIndex = 0;
       renderReason(false);
     } else if (feature === "music") {
-      featureFileName.textContent = "04_our_song.mp3";
       featureContent.innerHTML = `
         <h1 class="feature-title">A song for you 🎧</h1>
         <p class="feature-subtitle">Press play — lagu ini kamu banget.</p>
@@ -151,7 +153,6 @@ function openFeature(feature) {
       player.addEventListener("pause", () => disc.classList.remove("spinning"));
       player.addEventListener("ended", () => disc.classList.remove("spinning"));
     } else if (feature === "game") {
-      featureFileName.textContent = "05_love_quest.exe";
       renderGameHub(unlockedStage > 3 ? 4 : unlockedStage);
     }
   }, 260);
@@ -926,12 +927,12 @@ function renderGameHub(stage) {
 // LEVEL 1: TEMBAK HATINYA (59 DETIK, TARGET 15)
 // ------------------------------------------
 function initLevel1Shooter() {
-  const TARGET_SCORE = 15;
+  const TARGET_SCORE = 30;
   const container = document.getElementById("gameContainer");
   container.innerHTML = `
     <div class="game-area">
       <p style="font-weight:700; font-size:15px;">Tembak Hatinya! 💘</p>
-      <p style="font-size:12.5px; color:#5d7860;">Geser meriam & kumpulkan <b>${TARGET_SCORE} hati</b> sebelum waktu habis!</p>
+      <p style="font-size:12.5px; color:#5d7860;">Geser panahnya terus kumpulin <b>${TARGET_SCORE} hati</b> sebelum waktu habis!</p>
       <div style="display:flex; justify-content:center; gap:14px; margin-top:8px; font-size:13px; font-weight:700;">
         <span style="background:#eef8ec; border:1.5px solid #3a6635; padding:3px 12px; border-radius:999px;">Waktu: <span id="shootTime">59</span>s</span>
         <span style="background:#eef8ec; border:1.5px solid #3a6635; padding:3px 12px; border-radius:999px;">Skor: <span id="shootScore">0</span> / ${TARGET_SCORE}</span>
@@ -950,12 +951,37 @@ function initLevel1Shooter() {
   const overlayEl = document.getElementById("shooterOverlay");
 
   const loveNotes = [
+    const loveNotes = [
     "I love you!",
     "You're so cute!",
+    "My pretty girlfriend",
     "My favorite person",
-    "Sayang banget!",
+    "Sayang banget sama kamu!",
     "So lucky to have you",
-    "Love you endlessly"
+    "Love you endlessly",
+    "My safe place",
+    "Always on my mind",
+    "Thank you for coming to my lfe",
+    "My daily sunshine",
+    "Sweetest girl ever",
+    "Miss you so much",
+    "My heart belongs to you",
+    "Cutest human alive",
+    "Best thing in my life",
+    "Falling for you daily",
+    "I love you more than you know",
+    "You make me smile",
+    "Prettiest smile ever",
+    "My cozy comfort",
+    "Adore you endlessly",
+    "My favorite notification",
+    "So proud of you",
+    "I love you, always.",
+    "Worth every mile",
+    "My sweet sweetheart",
+    "Endless love for you",
+    "You're my home",
+    "I'm yours, sayang"
   ];
 
   let score = 0;
@@ -989,8 +1015,8 @@ function initLevel1Shooter() {
     if (won) {
       unlockedStage = Math.max(unlockedStage, 2);
       overlayEl.innerHTML = `
-        <h3>Yeay, Target Tercapai! 💚</h3>
-        <p>Skor kamu <b>${score}</b>! Siap lanjut ke teka-teki kata di Level 2?</p>
+        <h3>Yeay, Targetnya Tercapai. Pacarku Keren!</h3>
+        <p>Skor kamu <b>${score}</b>! Siap ga sayang lanjut ke Level 2?</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
           <button class="small-button alt" id="retryLv1">Main lagi</button>
           <button class="small-button" id="nextLv2">Lanjut Level 2 →</button>
@@ -1000,8 +1026,8 @@ function initLevel1Shooter() {
       document.getElementById("nextLv2").onclick = () => renderGameHub(2);
     } else {
       overlayEl.innerHTML = `
-        <h3>Waktu habis!</h3>
-        <p>Skor ${score} / ${TARGET_SCORE}. Ayo geser lebih gesit, sayang!</p>
+        <h3>Yah, waktunya habis:(</h3>
+        <p>Skor ${score} / ${TARGET_SCORE}. Ayo gesernya lebih lincah, sayang!</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
           <button class="small-button" id="retryLv1">Main lagi</button>
         </div>
@@ -1035,7 +1061,7 @@ function initLevel1Shooter() {
         x: 32 + Math.random() * (canvas.width - 64),
         y: -20,
         speed: 1.6 + Math.random() * 1.2,
-        icon: Math.random() > 0.3 ? "💚" : "🌿"
+        icon: Math.random() > 0.3 ? "💚" : "💚"
       });
     }
 
@@ -1110,22 +1136,96 @@ function initLevel1Shooter() {
 }
 
 // ------------------------------------------
-// LEVEL 2: SERET KATA (WORD SEARCH LOVE NOTE)
+// LEVEL 2: SERET KATA (3 VARIASI OTOMATIS BERGANTI TIAP BUKA)
 // ------------------------------------------
-function initLevel2WordSearch() {
-  const container = document.getElementById("gameContainer");
+const WORD_SEARCH_SETS = [
+  {
+    words: ["SPECIAL", "MEMORY", "COMFORT", "SMILE", "LUCKY", "ALWAYS"],
+    paragraphHTML: `
+      Sayang, every day with you feels a little more <span class="ws-bold" data-word="SPECIAL">SPECIAL</span>,
+      and every <span class="ws-bold" data-word="MEMORY">MEMORY</span> we make is something I want to keep forever.
+      Thank you for always being my <span class="ws-bold" data-word="COMFORT">COMFORT</span> and my favorite reason to
+      <span class="ws-bold" data-word="SMILE">SMILE</span>. I feel so <span class="ws-bold" data-word="LUCKY">LUCKY</span>
+      to call you mine, <span class="ws-bold" data-word="ALWAYS">ALWAYS</span>. ♡
+    `,
+    // Terverifikasi: SPECIAL (r0 c0..6), LUCKY (r1 c1..5), COMFORT (r2 c0..6), ALWAYS (r3 c1..6), SMILE (c0 r3..7), MEMORY (c7 r0..5)
+    grid: [
+      ["S", "P", "E", "C", "I", "A", "L", "M"],
+      ["X", "L", "U", "C", "K", "Y", "Z", "E"],
+      ["C", "O", "M", "F", "O", "R", "T", "M"],
+      ["S", "A", "L", "W", "A", "Y", "S", "O"],
+      ["M", "G", "R", "E", "E", "N", "H", "R"],
+      ["I", "S", "W", "E", "E", "T", "I", "Y"],
+      ["L", "O", "V", "E", "Y", "O", "U", "B"],
+      ["E", "H", "E", "A", "R", "T", "S", "Q"]
+    ]
+  },
+  {
+    words: ["FOREVER", "WARMTH", "REASON", "CLOSER", "HEART", "CHOSE"],
+    paragraphHTML: `
+      Out of everyone, I am glad you <span class="ws-bold" data-word="CHOSE">CHOSE</span> me. Even from afar,
+      you bring so much <span class="ws-bold" data-word="WARMTH">WARMTH</span> into my days and remain my favorite
+      <span class="ws-bold" data-word="REASON">REASON</span> to keep going. No matter the miles, my
+      <span class="ws-bold" data-word="HEART">HEART</span> feels <span class="ws-bold" data-word="CLOSER">CLOSER</span>
+      to you, today and <span class="ws-bold" data-word="FOREVER">FOREVER</span>. ♡
+    `,
+    // Terverifikasi: FOREVER (r0 c0..6), WARMTH (r1 c1..6), REASON (r2 c1..6), CLOSER (c0 r1..6), HEART (c7 r0..4), CHOSE (r5 c1..5)
+    grid: [
+      ["F", "O", "R", "E", "V", "E", "R", "H"],
+      ["C", "W", "A", "R", "M", "T", "H", "E"],
+      ["L", "R", "E", "A", "S", "O", "N", "A"],
+      ["O", "X", "Z", "Q", "W", "V", "B", "R"],
+      ["S", "K", "J", "G", "D", "P", "N", "T"],
+      ["E", "C", "H", "O", "S", "E", "M", "Y"],
+      ["R", "L", "O", "V", "E", "Y", "O", "U"],
+      ["G", "R", "E", "E", "N", "D", "A", "Y"]
+    ]
+  },
+  {
+    words: ["DISTANCE", "PROMISE", "LAUGH", "PROUD", "SAFE", "HOME"],
+    paragraphHTML: `
+      No <span class="ws-bold" data-word="DISTANCE">DISTANCE</span> can ever change how much I adore you.
+      You are my <span class="ws-bold" data-word="SAFE">SAFE</span> place, the one who makes me
+      <span class="ws-bold" data-word="LAUGH">LAUGH</span> endlessly, and the person I am most
+      <span class="ws-bold" data-word="PROUD">PROUD</span> of. I <span class="ws-bold" data-word="PROMISE">PROMISE</span>
+      to keep choosing you until we finally share the same <span class="ws-bold" data-word="HOME">HOME</span>. ♡
+    `,
+    // Terverifikasi: DISTANCE (r0 c0..7), PROMISE (r1 c0..6), LAUGH (r2 c1..5), PROUD (r3 c2..6), SAFE (c0 r2..5), HOME (c7 r1..4)
+    grid: [
+      ["D", "I", "S", "T", "A", "N", "C", "E"],
+      ["P", "R", "O", "M", "I", "S", "E", "H"],
+      ["S", "L", "A", "U", "G", "H", "Z", "O"],
+      ["A", "X", "P", "R", "O", "U", "D", "M"],
+      ["F", "W", "Q", "K", "V", "B", "N", "E"],
+      ["E", "G", "R", "E", "E", "N", "H", "G"],
+      ["S", "W", "E", "E", "T", "I", "E", "L"],
+      ["L", "O", "V", "E", "Y", "O", "U", "R"]
+    ]
+  }
+];
 
-  const targetWords = ["SPECIAL", "MEMORY", "COMFORT", "SMILE", "LUCKY", "ALWAYS"];
-  const gridLetters = [
-    ["S", "P", "E", "C", "I", "A", "L", "M"],
-    ["M", "O", "N", "T", "H", "S", "Q", "E"],
-    ["I", "C", "O", "M", "F", "O", "R", "T"],
-    ["L", "U", "C", "K", "Y", "W", "X", "Z"],
-    ["E", "A", "L", "W", "A", "Y", "S", "V"],
-    ["G", "R", "E", "E", "N", "H", "U", "G"],
-    ["S", "W", "E", "E", "T", "I", "E", "K"],
-    ["L", "O", "V", "E", "Y", "O", "U", "R"]
-  ];
+function getActiveWordSearchSetIndex() {
+  try {
+    let idx = Number(localStorage.getItem("love_ws_set_idx") || "0");
+    if (isNaN(idx) || idx < 0 || idx >= WORD_SEARCH_SETS.length) idx = 0;
+    if (!wsSessionRotated) {
+      const nextIdx = (idx + 1) % WORD_SEARCH_SETS.length;
+      localStorage.setItem("love_ws_set_idx", String(nextIdx));
+      wsSessionRotated = true;
+    }
+    return idx;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function initLevel2WordSearch(forcedSetIdx = null) {
+  const container = document.getElementById("gameContainer");
+  const setIdx = forcedSetIdx !== null ? forcedSetIdx : getActiveWordSearchSetIndex();
+  const currentSet = WORD_SEARCH_SETS[setIdx];
+
+  const targetWords = currentSet.words;
+  const gridLetters = currentSet.grid;
 
   const foundWords = new Set();
   const foundCells = new Set();
@@ -1135,15 +1235,16 @@ function initLevel2WordSearch() {
 
   container.innerHTML = `
     <div class="game-area">
-      <p style="font-weight:700; margin-bottom:8px;">🔍 Words found: <span id="wsCount">0</span> / ${targetWords.length}</p>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <span style="font-weight:700; font-size:14px;">🔍 Words found: <span id="wsCount">0</span> / ${targetWords.length}</span>
+        <span style="font-size:11.5px; font-weight:700; color:#3a6635; background:#eef8ec; border:1.5px solid #9cc795; padding:2px 10px; border-radius:999px;">
+          Puzzle #${setIdx + 1} / 3
+        </span>
+      </div>
       <div class="ws-letter-box">
-        Sayang, every day with you feels a little more <span class="ws-bold" data-word="SPECIAL">SPECIAL</span>,
-        and every <span class="ws-bold" data-word="MEMORY">MEMORY</span> we make is something I want to keep forever.
-        Thank you for always being my <span class="ws-bold" data-word="COMFORT">COMFORT</span> and my favorite reason to
-        <span class="ws-bold" data-word="SMILE">SMILE</span>. I feel so <span class="ws-bold" data-word="LUCKY">LUCKY</span>
-        to call you mine, <span class="ws-bold" data-word="ALWAYS">ALWAYS</span>. ♡
+        ${currentSet.paragraphHTML}
         <div style="margin-top:8px; font-size:11.5px; color:#5d7860; text-align:center;">
-          (Seret/usap huruf di kotak bawah untuk menemukan kata yang ditebalkan!)
+          (Seret/usap huruf di kotak bawah secara mendatar atau menurun untuk menemukan kata yang ditebalkan!)
         </div>
       </div>
       <div class="ws-grid" id="wsGrid"></div>
@@ -1197,18 +1298,19 @@ function initLevel2WordSearch() {
     updateSelectingVisuals();
   });
 
-  window.addEventListener("pointermove", (e) => {
-    if (!selecting || !startCell) return;
+  const onPointerMove = (e) => {
+    if (!selecting || !startCell || !document.body.contains(gridEl)) return;
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const cell = el ? el.closest(".ws-cell") : null;
     if (!cell) return;
     currentSelection = computeLineSelection(startCell.r, startCell.c, Number(cell.dataset.r), Number(cell.dataset.c));
     updateSelectingVisuals();
-  });
+  };
 
-  window.addEventListener("pointerup", () => {
+  const onPointerUp = () => {
     if (!selecting) return;
     selecting = false;
+    if (!document.body.contains(gridEl)) return;
 
     const pickedStr = currentSelection
       .map(k => {
@@ -1228,6 +1330,8 @@ function initLevel2WordSearch() {
 
       if (foundWords.size === targetWords.length) {
         unlockedStage = Math.max(unlockedStage, 3);
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
         document.getElementById("wsWinBox").innerHTML = `
           <p style="font-weight:700; color:#3a6635; margin-bottom:8px;">Semua kata ketemu! Kamu hebat banget 💚</p>
           <button class="small-button" id="goLv3Btn">Lanjut Level 3 (Final Stage) →</button>
@@ -1239,7 +1343,10 @@ function initLevel2WordSearch() {
     currentSelection = [];
     startCell = null;
     updateSelectingVisuals();
-  });
+  };
+
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", onPointerUp);
 }
 
 // ------------------------------------------
