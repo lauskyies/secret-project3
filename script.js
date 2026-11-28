@@ -951,7 +951,6 @@ function initLevel1Shooter() {
   const overlayEl = document.getElementById("shooterOverlay");
 
   const loveNotes = [
-    const loveNotes = [
     "I love you!",
     "You're so cute!",
     "My pretty girlfriend",
