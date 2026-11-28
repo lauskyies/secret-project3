@@ -26,7 +26,7 @@ function showScreen(name) {
     prev.classList.remove("active-screen", "fade-out");
 
     next.classList.remove("hidden");
-    void next.offsetWidth; // trigger reflow agar transisi berjalan
+    void next.offsetWidth;
     next.classList.add("active-screen");
     currentScreen = name;
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -143,7 +143,7 @@ function openFeature(feature) {
 }
 
 // ==========================================
-// ANIMASI BUNGA LILI TUMBUH DARI BAWAH & GELEMBUNG LOVE (SAGE PALETTE)
+// ANIMASI BUNGA LILI TUMBUH MULUS & GELEMBUNG LOVE
 // ==========================================
 function startLilyGarden() {
   const canvas = document.getElementById("lilyCanvas");
@@ -152,7 +152,6 @@ function startLilyGarden() {
 
   let startTime = performance.now();
 
-  // Kilau lembut di latar pastel hijau
   const sparklesBg = Array.from({ length: 30 }, () => ({
     x: Math.random() * canvas.width,
     y: Math.random() * (canvas.height - 65),
@@ -160,26 +159,24 @@ function startLilyGarden() {
     phase: Math.random() * Math.PI * 2
   }));
 
-  // Rumput ramping di kiri, tengah bawah, dan kanan
   const grasses = [
-    { baseX: 112, h: 170, curve: -26, w: 4.5, delay: 0.1, phase: 0.2 },
-    { baseX: 96, h: 108, curve: -34, w: 3.5, delay: 0.2, phase: 0.8 },
-    { baseX: 128, h: 82, curve: -14, w: 3, delay: 0.25, phase: 1.4 },
-    { baseX: 155, h: 46, curve: -18, w: 2.8, delay: 0.3, phase: 0.5 },
-    { baseX: 185, h: 40, curve: -10, w: 2.5, delay: 0.35, phase: 1.1 },
-    { baseX: 255, h: 42, curve: 12, w: 2.5, delay: 0.35, phase: 1.7 },
-    { baseX: 282, h: 48, curve: 20, w: 2.8, delay: 0.3, phase: 2.1 },
-    { baseX: 328, h: 162, curve: 28, w: 4.5, delay: 0.15, phase: 1.0 },
-    { baseX: 344, h: 102, curve: 35, w: 3.5, delay: 0.25, phase: 1.9 },
-    { baseX: 312, h: 78, curve: 15, w: 3, delay: 0.3, phase: 2.5 }
+    { baseX: 112, h: 170, curve: -26, w: 4.5, delay: 0.05, phase: 0.2 },
+    { baseX: 96, h: 108, curve: -34, w: 3.5, delay: 0.12, phase: 0.8 },
+    { baseX: 128, h: 82, curve: -14, w: 3, delay: 0.18, phase: 1.4 },
+    { baseX: 155, h: 46, curve: -18, w: 2.8, delay: 0.22, phase: 0.5 },
+    { baseX: 185, h: 40, curve: -10, w: 2.5, delay: 0.25, phase: 1.1 },
+    { baseX: 255, h: 42, curve: 12, w: 2.5, delay: 0.25, phase: 1.7 },
+    { baseX: 282, h: 48, curve: 20, w: 2.8, delay: 0.22, phase: 2.1 },
+    { baseX: 328, h: 162, curve: 28, w: 4.5, delay: 0.08, phase: 1.0 },
+    { baseX: 344, h: 102, curve: 35, w: 3.5, delay: 0.15, phase: 1.9 },
+    { baseX: 312, h: 78, curve: 15, w: 3, delay: 0.2, phase: 2.5 }
   ];
 
-  // 4 Tangkai Bunga Lily (1 tinggi di atas tengah, 3 di baris bawahnya)
   const lilies = [
     {
       baseX: 215, topX: 168, topY: 162,
       ctrlX: 190, ctrlY: 245,
-      scale: 0.88, tilt: -0.22, delay: 0.35, phase: 0.4,
+      scale: 0.88, tilt: -0.22, delay: 0.25, phase: 0.4,
       petalMain: "#ffffff", petalTip: "#f3faef", petalBase: "#cbe5c5",
       leaves: [
         { t: 0.35, dir: -1, len: 54, angle: -0.65 },
@@ -190,7 +187,7 @@ function startLilyGarden() {
     {
       baseX: 222, topX: 220, topY: 108,
       ctrlX: 221, ctrlY: 215,
-      scale: 0.98, tilt: 0.0, delay: 0.2, phase: 1.2,
+      scale: 0.98, tilt: 0.0, delay: 0.12, phase: 1.2,
       petalMain: "#ffffff", petalTip: "#f7fcf5", petalBase: "#bfe0b8",
       leaves: [
         { t: 0.32, dir: -1, len: 52, angle: -0.6 },
@@ -202,7 +199,7 @@ function startLilyGarden() {
     {
       baseX: 225, topX: 226, topY: 166,
       ctrlX: 225, ctrlY: 250,
-      scale: 0.92, tilt: 0.04, delay: 0.45, phase: 2.0,
+      scale: 0.92, tilt: 0.04, delay: 0.35, phase: 2.0,
       petalMain: "#fffdf9", petalTip: "#f3faef", petalBase: "#cbe5c5",
       leaves: [
         { t: 0.30, dir: 1, len: 50, angle: 0.65 },
@@ -212,7 +209,7 @@ function startLilyGarden() {
     {
       baseX: 230, topX: 276, topY: 158,
       ctrlX: 254, ctrlY: 244,
-      scale: 0.88, tilt: 0.24, delay: 0.55, phase: 2.8,
+      scale: 0.88, tilt: 0.24, delay: 0.45, phase: 2.8,
       petalMain: "#ffffff", petalTip: "#f3faef", petalBase: "#cbe5c5",
       leaves: [
         { t: 0.38, dir: 1, len: 54, angle: 0.65 },
@@ -222,7 +219,6 @@ function startLilyGarden() {
     }
   ];
 
-  // Gelembung lingkaran love + hati melayang
   const heartBubbles = [];
 
   function spawnHeartBubble(x, y, hasRing = true, customScale = null) {
@@ -272,15 +268,17 @@ function startLilyGarden() {
     }
   });
 
-  function easeOutCubic(x) {
-    return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  // Easing halus supaya pertumbuhan melambat dengan mulus tanpa tersendat
+  function easeOutQuart(x) {
+    const t = Math.min(1, Math.max(0, x));
+    return 1 - Math.pow(1 - t, 4);
   }
 
-  function easeOutBack(x) {
-    x = Math.min(1, Math.max(0, x));
-    const c1 = 1.70158;
+  function easeOutSoftBack(x) {
+    const t = Math.min(1, Math.max(0, x));
+    const c1 = 1.15;
     const c3 = c1 + 1;
-    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
   }
 
   function quadPoint(p0, p1, p2, t) {
@@ -289,6 +287,30 @@ function startLilyGarden() {
       x: inv * inv * p0.x + 2 * inv * t * p1.x + t * t * p2.x,
       y: inv * inv * p0.y + 2 * inv * t * p1.y + t * t * p2.y
     };
+  }
+
+  // Potong kurva Bezier kuadrat secara presisi pada parameter u (0..1) menggunakan De Casteljau
+  function drawPartialQuadBezier(p0, p1, p2, u) {
+    if (u <= 0) return p0;
+    const q0 = {
+      x: p0.x + (p1.x - p0.x) * u,
+      y: p0.y + (p1.y - p0.y) * u
+    };
+    const q1 = {
+      x: p1.x + (p2.x - p1.x) * u,
+      y: p1.y + (p2.y - p1.y) * u
+    };
+    const tip = {
+      x: q0.x + (q1.x - q0.x) * u,
+      y: q0.y + (q1.y - q0.y) * u
+    };
+
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.quadraticCurveTo(q0.x, q0.y, tip.x, tip.y);
+    ctx.stroke();
+
+    return tip;
   }
 
   function drawHeartShape(x, y, size, color, alpha) {
@@ -310,7 +332,7 @@ function startLilyGarden() {
   }
 
   function drawLeaf(x, y, len, angle, grow, sway) {
-    if (grow <= 0.02) return;
+    if (grow <= 0.01) return;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle + sway);
@@ -348,7 +370,6 @@ function startLilyGarden() {
     ctx.rotate(tilt + Math.sin(t * 1.4 + lily.phase) * 0.04);
     ctx.scale(scale * bloom, scale * bloom);
 
-    // Cahaya lembut di belakang bunga lily
     const glow = ctx.createRadialGradient(0, -8, 4, 0, -8, 44);
     glow.addColorStop(0, "rgba(255, 255, 255, 0.85)");
     glow.addColorStop(1, "rgba(255, 255, 255, 0)");
@@ -357,7 +378,6 @@ function startLilyGarden() {
     ctx.arc(0, -8, 44, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3 Kelopak belakang + 3 kelopak depan khas bunga Lily
     const petals = [
       { ang: -0.95, len: 38, wid: 13, back: true },
       { ang: 0.95, len: 38, wid: 13, back: true },
@@ -389,7 +409,6 @@ function startLilyGarden() {
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      // Garis tengah kelopak lily
       ctx.beginPath();
       ctx.moveTo(0, tipY * 0.15);
       ctx.lineTo(0, tipY * 0.75);
@@ -399,7 +418,6 @@ function startLilyGarden() {
       ctx.restore();
     });
 
-    // Putik & benang sari lily
     for (let s = -2; s <= 2; s++) {
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -423,7 +441,7 @@ function startLilyGarden() {
     const t = (now - startTime) / 1000;
     const baseY = canvas.height + 6;
 
-    // 1. Background pastel hijau sage menyesuaikan palet website
+    // 1. Background pastel hijau sage
     const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
     bg.addColorStop(0, "#f5fbf3");
     bg.addColorStop(0.65, "#e6f4e3");
@@ -431,7 +449,7 @@ function startLilyGarden() {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Kilau lembut di background
+    // Kilau lembut
     sparklesBg.forEach((st) => {
       const a = 0.25 + 0.55 * Math.sin(t * 1.8 + st.phase);
       ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.1, a)})`;
@@ -440,15 +458,15 @@ function startLilyGarden() {
       ctx.fill();
     });
 
-    // Gundukan rumput lembut di paling bawah
+    // Gundukan rumput di bawah
     ctx.fillStyle = "#bfe0b8";
     ctx.beginPath();
     ctx.ellipse(canvas.width / 2, canvas.height + 4, 230, 26, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Rumput-rumput ramping tumbuh dari bawah
+    // 2. Rumput-rumput ramping tumbuh mulus
     grasses.forEach((gr) => {
-      const gProg = easeOutCubic((t - gr.delay) / 1.1);
+      const gProg = easeOutQuart((t - gr.delay) / 1.25);
       if (gProg <= 0) return;
       const sway = Math.sin(t * 1.5 + gr.phase) * 7 * gProg;
       const tipX = gr.baseX + (gr.curve + sway) * gProg;
@@ -468,9 +486,9 @@ function startLilyGarden() {
       ctx.fill();
     });
 
-    // 3. Tangkai & Daun Bunga Lily tumbuh dari bawah ke atas
+    // 3. Tangkai & Daun Bunga Lily tumbuh mulus tanpa stepping
     lilies.forEach((lily) => {
-      const stemGrow = easeOutCubic((t - lily.delay) / 1.25);
+      const stemGrow = easeOutQuart((t - lily.delay) / 1.45);
       if (stemGrow <= 0) return;
 
       const sway = Math.sin(t * 1.3 + lily.phase) * 6 * stemGrow;
@@ -478,40 +496,30 @@ function startLilyGarden() {
       const p1 = { x: lily.ctrlX + sway * 0.4, y: lily.ctrlY };
       const p2 = { x: lily.topX + sway, y: lily.topY };
 
-      ctx.beginPath();
-      ctx.moveTo(p0.x, p0.y);
-      const steps = 28;
-      const maxStep = Math.floor(steps * stemGrow);
-      let tipPt = p0;
-      for (let i = 1; i <= maxStep; i++) {
-        const u = i / steps;
-        tipPt = quadPoint(p0, p1, p2, u);
-        ctx.lineTo(tipPt.x, tipPt.y);
-      }
       ctx.strokeStyle = "#3a6635";
       ctx.lineWidth = 4;
       ctx.lineCap = "round";
-      ctx.stroke();
+      const tipPt = drawPartialQuadBezier(p0, p1, p2, stemGrow);
 
-      // Daun-daun mekar saat batang melewati posisi daun
+      // Daun-daun mekar mulus saat tangkai melewati posisinya
       lily.leaves.forEach((lf) => {
         if (stemGrow >= lf.t) {
           const leafPos = quadPoint(p0, p1, p2, lf.t);
-          const leafGrow = easeOutBack((stemGrow - lf.t) / (1 - lf.t + 0.15));
+          const leafGrow = easeOutSoftBack((stemGrow - lf.t) / (1 - lf.t + 0.18));
           const leafSway = Math.sin(t * 1.6 + lily.phase + lf.t * 4) * 0.06;
           drawLeaf(leafPos.x, leafPos.y, lf.len, lf.angle, leafGrow, leafSway);
         }
       });
 
-      // Bunga Lily mekar setelah batang mencapai puncak
-      if (stemGrow > 0.78) {
-        const bloomProg = easeOutBack((stemGrow - 0.78) / 0.22);
+      // Kuncup bunga mulai mekar lembut sejak 65% ketinggian tangkai sampai puncak
+      if (stemGrow > 0.65) {
+        const bloomProg = easeOutSoftBack((stemGrow - 0.65) / 0.35);
         drawLilyHead(tipPt.x, tipPt.y, lily.scale, lily.tilt, bloomProg, lily, t);
       }
     });
 
-    // 4. Gelembung lingkaran love & hati melayang bernuansa hijau daun
-    if (t > 1.1) {
+    // 4. Gelembung lingkaran love melayang
+    if (t > 1.0) {
       spawnTimer++;
       if (spawnTimer % 42 === 0 && heartBubbles.length < 14) {
         spawnHeartBubble(null, 150 + Math.random() * 140, Math.random() > 0.28);
@@ -695,13 +703,11 @@ function initShooterGame() {
   function loop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Auto-shoot peluru kecil biar gampang dimainkan satu tangan di HP
     shootTimer++;
     if (shootTimer % 18 === 0) {
       bullets.push({ x: playerX, y: canvas.height - 42 });
     }
 
-    // Spawn love yang turun
     spawnCounter++;
     if (spawnCounter % 48 === 0) {
       const icons = ["💚", "💚", "💚", "💚"];
@@ -713,12 +719,10 @@ function initShooterGame() {
       });
     }
 
-    // Gambar peluncur di bawah
     ctx.font = "30px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("🏹", playerX, canvas.height - 14);
 
-    // Update & gambar peluru
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
       b.y -= 6;
@@ -727,14 +731,12 @@ function initShooterGame() {
       if (b.y < -10) bullets.splice(i, 1);
     }
 
-    // Update & gambar target love
     for (let i = targets.length - 1; i >= 0; i--) {
       const t = targets[i];
       t.y += t.speed;
       ctx.font = "28px sans-serif";
       ctx.fillText(t.icon, t.x, t.y);
 
-      // Cek tabrakan peluru dengan target
       let hit = false;
       for (let j = bullets.length - 1; j >= 0; j--) {
         const b = bullets[j];
@@ -761,7 +763,6 @@ function initShooterGame() {
       if (t.y > canvas.height + 20) targets.splice(i, 1);
     }
 
-    // Kalimat manis yang muncul tiap love tertembak
     for (let i = popTexts.length - 1; i >= 0; i--) {
       const p = popTexts[i];
       p.y -= 0.9;
