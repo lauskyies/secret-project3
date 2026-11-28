@@ -9,13 +9,22 @@ const featureFileName = document.getElementById("featureFileName");
 
 let currentScreen = "welcome";
 let activeAnimationId = null;
+let activeGameTimer = null;
 
-// Transisi halus Fade Out -> Fade In
-function showScreen(name) {
+function clearRunningTimers() {
   if (activeAnimationId) {
     cancelAnimationFrame(activeAnimationId);
     activeAnimationId = null;
   }
+  if (activeGameTimer) {
+    clearInterval(activeGameTimer);
+    activeGameTimer = null;
+  }
+}
+
+// Transisi halus Fade Out -> Fade In
+function showScreen(name) {
+  clearRunningTimers();
 
   const prev = screens[currentScreen];
   const next = screens[name];
@@ -43,18 +52,24 @@ document.querySelectorAll("[data-open]").forEach(btn => {
 });
 
 // ==========================================
+// 0. EDIT NAMA KAMU & DIA DI SINI
+// ==========================================
+const girlfriendName = "[Nama Dia]";
+const myName = "[Nama Kamu]";
+
+// ==========================================
 // 1. EDIT LOVE LETTER KAMU DI SINI
 // ==========================================
 const letter = `My lovely girlfriend,
 
-Happy monthsary, sayangku. Makasih banyak ya udah selalu ada, sabar, dan bikin hari-hariku terasa jauh lebih hangat dan berarti.
+Happy monthsary, sayangku. Makasih banyak ya udah selalu ada, sabar, dan bikin hari-hariku terasa jauh lebih hangat dan berarti meskipun kita lagi berjauhan.
 
 Aku bikin website kecil bernuansa hijau daun favoritmu ini khusus buat ngerayain momen kita. Semoga setiap bagian di dalamnya bisa bikin kamu senyum hari ini.
 
 I love you so much, today and always. ♡
 
 Yours,
-[Nama Kamu]`;
+${myName}`;
 
 // ==========================================
 // 2. EDIT 100 REASONS WHY I LOVE YOU DI SINI
@@ -79,7 +94,7 @@ while (reasons.length < 100) {
 
 let reasonIndex = 0;
 let lovedReasons = new Set();
-let foundHearts = new Set();
+let unlockedStage = 1; // 1 = Lv.1, 2 = Lv.2, 3 = Lv.3, 4 = Best Girlfriend Award
 
 function openFeature(feature) {
   showScreen("feature");
@@ -136,8 +151,8 @@ function openFeature(feature) {
       player.addEventListener("pause", () => disc.classList.remove("spinning"));
       player.addEventListener("ended", () => disc.classList.remove("spinning"));
     } else if (feature === "game") {
-      featureFileName.textContent = "05_mini_games.exe";
-      renderGameHub("shooter");
+      featureFileName.textContent = "05_love_quest.exe";
+      renderGameHub(unlockedStage > 3 ? 4 : unlockedStage);
     }
   }, 260);
 }
@@ -268,7 +283,6 @@ function startLilyGarden() {
     }
   });
 
-  // Easing halus supaya pertumbuhan melambat dengan mulus tanpa tersendat
   function easeOutQuart(x) {
     const t = Math.min(1, Math.max(0, x));
     return 1 - Math.pow(1 - t, 4);
@@ -289,21 +303,11 @@ function startLilyGarden() {
     };
   }
 
-  // Potong kurva Bezier kuadrat secara presisi pada parameter u (0..1) menggunakan De Casteljau
   function drawPartialQuadBezier(p0, p1, p2, u) {
     if (u <= 0) return p0;
-    const q0 = {
-      x: p0.x + (p1.x - p0.x) * u,
-      y: p0.y + (p1.y - p0.y) * u
-    };
-    const q1 = {
-      x: p1.x + (p2.x - p1.x) * u,
-      y: p1.y + (p2.y - p1.y) * u
-    };
-    const tip = {
-      x: q0.x + (q1.x - q0.x) * u,
-      y: q0.y + (q1.y - q0.y) * u
-    };
+    const q0 = { x: p0.x + (p1.x - p0.x) * u, y: p0.y + (p1.y - p0.y) * u };
+    const q1 = { x: p1.x + (p2.x - p1.x) * u, y: p1.y + (p2.y - p1.y) * u };
+    const tip = { x: q0.x + (q1.x - q0.x) * u, y: q0.y + (q1.y - q0.y) * u };
 
     ctx.beginPath();
     ctx.moveTo(p0.x, p0.y);
@@ -441,7 +445,6 @@ function startLilyGarden() {
     const t = (now - startTime) / 1000;
     const baseY = canvas.height + 6;
 
-    // 1. Background pastel hijau sage
     const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
     bg.addColorStop(0, "#f5fbf3");
     bg.addColorStop(0.65, "#e6f4e3");
@@ -449,7 +452,6 @@ function startLilyGarden() {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Kilau lembut
     sparklesBg.forEach((st) => {
       const a = 0.25 + 0.55 * Math.sin(t * 1.8 + st.phase);
       ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.1, a)})`;
@@ -458,13 +460,11 @@ function startLilyGarden() {
       ctx.fill();
     });
 
-    // Gundukan rumput di bawah
     ctx.fillStyle = "#bfe0b8";
     ctx.beginPath();
     ctx.ellipse(canvas.width / 2, canvas.height + 4, 230, 26, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Rumput-rumput ramping tumbuh mulus
     grasses.forEach((gr) => {
       const gProg = easeOutQuart((t - gr.delay) / 1.25);
       if (gProg <= 0) return;
@@ -486,7 +486,6 @@ function startLilyGarden() {
       ctx.fill();
     });
 
-    // 3. Tangkai & Daun Bunga Lily tumbuh mulus tanpa stepping
     lilies.forEach((lily) => {
       const stemGrow = easeOutQuart((t - lily.delay) / 1.45);
       if (stemGrow <= 0) return;
@@ -501,7 +500,6 @@ function startLilyGarden() {
       ctx.lineCap = "round";
       const tipPt = drawPartialQuadBezier(p0, p1, p2, stemGrow);
 
-      // Daun-daun mekar mulus saat tangkai melewati posisinya
       lily.leaves.forEach((lf) => {
         if (stemGrow >= lf.t) {
           const leafPos = quadPoint(p0, p1, p2, lf.t);
@@ -511,14 +509,12 @@ function startLilyGarden() {
         }
       });
 
-      // Kuncup bunga mulai mekar lembut sejak 65% ketinggian tangkai sampai puncak
       if (stemGrow > 0.65) {
         const bloomProg = easeOutSoftBack((stemGrow - 0.65) / 0.35);
         drawLilyHead(tipPt.x, tipPt.y, lily.scale, lily.tilt, bloomProg, lily, t);
       }
     });
 
-    // 4. Gelembung lingkaran love melayang
     if (t > 1.0) {
       spawnTimer++;
       if (spawnTimer % 42 === 0 && heartBubbles.length < 14) {
@@ -627,59 +623,344 @@ function renderReason(animate = true) {
 }
 
 // ==========================================
-// 2 MINI GAMES (LOVE SHOOTER + COLLECT CHARMS)
+// 3-STAGE LOVE QUEST + BEST GIRLFRIEND AWARD
 // ==========================================
-function renderGameHub(mode) {
-  if (activeAnimationId) {
-    cancelAnimationFrame(activeAnimationId);
-    activeAnimationId = null;
-  }
+function injectQuestStyles() {
+  if (document.getElementById("loveQuestStyles")) return;
+  const style = document.createElement("style");
+  style.id = "loveQuestStyles";
+  style.textContent = `
+    .quest-stepper {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .quest-step {
+      background: #f3faef;
+      border: 2px solid #9cc795;
+      color: #5d7860;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .quest-step.active {
+      background: #68a361;
+      border-color: #3a6635;
+      color: #ffffff;
+    }
+    .quest-step.unlocked:not(.active) {
+      border-color: #3a6635;
+      color: #3a6635;
+    }
+    .quest-step:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    /* Level 1 Overlay */
+    .shooter-wrap {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+      max-width: 390px;
+      margin-top: 8px;
+    }
+    .shooter-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(35, 59, 39, 0.84);
+      backdrop-filter: blur(3px);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      color: #ffffff;
+      text-align: center;
+      animation: fadePanelIn 0.25s ease;
+    }
+    .shooter-overlay h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 23px;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+    .shooter-overlay p {
+      font-size: 13.5px;
+      color: #dff0dc;
+      margin-bottom: 14px;
+    }
+    /* Level 2 Word Search */
+    .ws-letter-box {
+      background: #ffffff;
+      border: 2px solid #9cc795;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #355438;
+      text-align: left;
+      margin-bottom: 12px;
+    }
+    .ws-bold {
+      font-weight: 700;
+      color: #233b27;
+      background: #e3f3df;
+      padding: 1px 5px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+    .ws-bold.found {
+      background: #68a361;
+      color: #ffffff;
+      text-decoration: line-through;
+    }
+    .ws-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      max-width: 330px;
+      margin: 0 auto;
+      user-select: none;
+      touch-action: none;
+      background: #e5f3e2;
+      padding: 8px;
+      border-radius: 14px;
+      border: 2px solid #3a6635;
+    }
+    .ws-cell {
+      aspect-ratio: 1;
+      background: #ffffff;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #233b27;
+      cursor: pointer;
+    }
+    .ws-cell.selecting {
+      background: #bfe0b8;
+      transform: scale(0.94);
+    }
+    .ws-cell.found {
+      background: #68a361;
+      color: #ffffff;
+    }
+    /* Level 3 Retro Handheld Maze */
+    .handheld-body {
+      background: #b7d7b2;
+      border: 3px solid #3a6635;
+      border-radius: 22px 22px 34px 22px;
+      padding: 14px;
+      max-width: 340px;
+      margin: 0 auto;
+      box-shadow: 0 6px 0 #3a6635;
+    }
+    .handheld-bezel {
+      background: #2b472c;
+      border-radius: 12px 12px 24px 12px;
+      padding: 10px;
+    }
+    .handheld-hud {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #dff0dc;
+      margin-bottom: 6px;
+    }
+    .maze-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      background: #f5fbf3;
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 1;
+    }
+    .maze-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .maze-cell.wall {
+      background: #4a8243;
+    }
+    .maze-cell.path {
+      background: #f5fbf3;
+    }
+    .handheld-brand {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: #3a6635;
+      letter-spacing: 0.08em;
+      margin: 8px 4px;
+    }
+    .handheld-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 34px);
+      grid-template-rows: repeat(3, 34px);
+      gap: 2px;
+    }
+    .dpad button {
+      background: #233b27;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      padding: 0;
+      box-shadow: 0 2px 0 #142417;
+    }
+    .dpad button:active {
+      transform: translateY(2px);
+    }
+    /* Final Award Certificate */
+    .award-card {
+      background: linear-gradient(180deg, #ffffff 0%, #eef8ec 100%);
+      border: 3px solid #3a6635;
+      border-radius: 22px;
+      padding: 10px;
+      box-shadow: 0 6px 0 #bfe0b8;
+    }
+    .award-inner {
+      border: 2px dashed #68a361;
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+      background: #ffffff;
+    }
+    .award-medal {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e7f6e4 0%, #bfe0b8 100%);
+      border: 2.5px solid #3a6635;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: 0 4px 10px rgba(58, 102, 53, 0.16);
+    }
+    .award-recipient {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #233b27;
+      border-bottom: 2px solid #9cc795;
+      display: inline-block;
+      padding: 2px 18px 4px;
+      margin: 8px 0 12px;
+    }
+    .award-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin: 14px 0;
+    }
+    .award-badge {
+      background: #eef8ec;
+      border: 1.5px solid #68a361;
+      color: #3a6635;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .award-sign {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #d8edd4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #5d7860;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+function renderGameHub(stage) {
+  clearRunningTimers();
+  injectQuestStyles();
 
   featureContent.innerHTML = `
+    <p class="eyebrow" style="display:table; margin: 0 auto 8px;">3-stage love challenge</p>
     <h1 class="feature-title">Mini Games 🎮</h1>
-    <p class="feature-subtitle">Choose a game to play, sweetheart!</p>
-    <div class="game-tabs">
-      <button class="tab-btn ${mode === "shooter" ? "active" : ""}" id="tabShooter">💘 Love Shooter</button>
-      <button class="tab-btn ${mode === "collect" ? "active" : ""}" id="tabCollect">🌿 Garden Charms</button>
+    <p class="feature-subtitle">Selesaikan 3 level di bawah buat buka hadiah spesial di akhir!</p>
+    <div class="quest-stepper">
+      <button class="quest-step ${stage === 1 ? "active" : ""} ${unlockedStage >= 1 ? "unlocked" : ""}" id="step1">Lv.1 💘</button>
+      <button class="quest-step ${stage === 2 ? "active" : ""} ${unlockedStage >= 2 ? "unlocked" : ""}" id="step2" ${unlockedStage < 2 ? "disabled" : ""}>Lv.2 🔤</button>
+      <button class="quest-step ${stage === 3 ? "active" : ""} ${unlockedStage >= 3 ? "unlocked" : ""}" id="step3" ${unlockedStage < 3 ? "disabled" : ""}>Lv.3 🕹️</button>
+      <button class="quest-step ${stage === 4 ? "active" : ""} ${unlockedStage >= 4 ? "unlocked" : ""}" id="step4" ${unlockedStage < 4 ? "disabled" : ""}>🏆 Award</button>
     </div>
     <div id="gameContainer" class="fade-panel"></div>
   `;
 
-  document.getElementById("tabShooter").addEventListener("click", () => renderGameHub("shooter"));
-  document.getElementById("tabCollect").addEventListener("click", () => renderGameHub("collect"));
+  document.getElementById("step1").onclick = () => renderGameHub(1);
+  if (unlockedStage >= 2) document.getElementById("step2").onclick = () => renderGameHub(2);
+  if (unlockedStage >= 3) document.getElementById("step3").onclick = () => renderGameHub(3);
+  if (unlockedStage >= 4) document.getElementById("step4").onclick = () => renderGameHub(4);
 
-  if (mode === "shooter") {
-    initShooterGame();
-  } else {
-    initCollectGame();
-  }
+  if (stage === 1) initLevel1Shooter();
+  else if (stage === 2) initLevel2WordSearch();
+  else if (stage === 3) initLevel3Maze();
+  else renderFinalAward();
 }
 
-function initShooterGame() {
+// ------------------------------------------
+// LEVEL 1: TEMBAK HATINYA (59 DETIK, TARGET 15)
+// ------------------------------------------
+function initLevel1Shooter() {
+  const TARGET_SCORE = 15;
   const container = document.getElementById("gameContainer");
   container.innerHTML = `
     <div class="game-area">
-      <p style="font-weight:700; font-size:14px;">Score: <span id="shootScore">0</span> 💚</p>
-      <p style="font-size:12.5px; color:#5d7860;">Geser atau tap layar buat nembak love yang turun!</p>
-      <canvas id="shooterCanvas" width="420" height="330"></canvas>
+      <p style="font-weight:700; font-size:15px;">Tembak Hatinya! 💘</p>
+      <p style="font-size:12.5px; color:#5d7860;">Geser meriam & kumpulkan <b>${TARGET_SCORE} hati</b> sebelum waktu habis!</p>
+      <div style="display:flex; justify-content:center; gap:14px; margin-top:8px; font-size:13px; font-weight:700;">
+        <span style="background:#eef8ec; border:1.5px solid #3a6635; padding:3px 12px; border-radius:999px;">Waktu: <span id="shootTime">59</span>s</span>
+        <span style="background:#eef8ec; border:1.5px solid #3a6635; padding:3px 12px; border-radius:999px;">Skor: <span id="shootScore">0</span> / ${TARGET_SCORE}</span>
+      </div>
+      <div class="shooter-wrap">
+        <canvas id="shooterCanvas" width="420" height="310"></canvas>
+        <div id="shooterOverlay" class="shooter-overlay hidden"></div>
+      </div>
     </div>
   `;
 
   const canvas = document.getElementById("shooterCanvas");
   const ctx = canvas.getContext("2d");
   const scoreEl = document.getElementById("shootScore");
+  const timeEl = document.getElementById("shootTime");
+  const overlayEl = document.getElementById("shooterOverlay");
 
   const loveNotes = [
     "I love you!",
     "You're so cute!",
     "My favorite person",
-    "Happy monthsary, sayang!",
+    "Sayang banget!",
     "So lucky to have you",
-    "Love you endlessly",
-    "My safe place"
+    "Love you endlessly"
   ];
 
   let score = 0;
+  let timeLeft = 59;
+  let gameOver = false;
   let playerX = canvas.width / 2;
   let shootTimer = 0;
   const bullets = [];
@@ -687,6 +968,7 @@ function initShooterGame() {
   const popTexts = [];
 
   function setPlayerFromEvent(e) {
+    if (gameOver) return;
     const rect = canvas.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const x = ((clientX - rect.left) / rect.width) * canvas.width;
@@ -696,26 +978,64 @@ function initShooterGame() {
   canvas.addEventListener("pointermove", setPlayerFromEvent);
   canvas.addEventListener("pointerdown", (e) => {
     setPlayerFromEvent(e);
-    bullets.push({ x: playerX, y: canvas.height - 42 });
+    if (!gameOver) bullets.push({ x: playerX, y: canvas.height - 42 });
   });
+
+  function finishLevel1(won) {
+    gameOver = true;
+    clearRunningTimers();
+    overlayEl.classList.remove("hidden");
+
+    if (won) {
+      unlockedStage = Math.max(unlockedStage, 2);
+      overlayEl.innerHTML = `
+        <h3>Yeay, Target Tercapai! 💚</h3>
+        <p>Skor kamu <b>${score}</b>! Siap lanjut ke teka-teki kata di Level 2?</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button class="small-button alt" id="retryLv1">Main lagi</button>
+          <button class="small-button" id="nextLv2">Lanjut Level 2 →</button>
+        </div>
+      `;
+      document.getElementById("retryLv1").onclick = () => initLevel1Shooter();
+      document.getElementById("nextLv2").onclick = () => renderGameHub(2);
+    } else {
+      overlayEl.innerHTML = `
+        <h3>Waktu habis!</h3>
+        <p>Skor ${score} / ${TARGET_SCORE}. Ayo geser lebih gesit, sayang!</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button class="small-button" id="retryLv1">Main lagi</button>
+        </div>
+      `;
+      document.getElementById("retryLv1").onclick = () => initLevel1Shooter();
+    }
+  }
+
+  activeGameTimer = setInterval(() => {
+    if (gameOver) return;
+    timeLeft--;
+    timeEl.textContent = Math.max(0, timeLeft);
+    if (timeLeft <= 0) {
+      finishLevel1(score >= TARGET_SCORE);
+    }
+  }, 1000);
 
   let spawnCounter = 0;
   function loop() {
+    if (gameOver) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     shootTimer++;
-    if (shootTimer % 18 === 0) {
+    if (shootTimer % 16 === 0) {
       bullets.push({ x: playerX, y: canvas.height - 42 });
     }
 
     spawnCounter++;
-    if (spawnCounter % 48 === 0) {
-      const icons = ["💚", "💚", "💚", "💚"];
+    if (spawnCounter % 42 === 0) {
       targets.push({
         x: 32 + Math.random() * (canvas.width - 64),
         y: -20,
-        speed: 1.4 + Math.random() * 1.1,
-        icon: icons[Math.floor(Math.random() * icons.length)]
+        speed: 1.6 + Math.random() * 1.2,
+        icon: Math.random() > 0.3 ? "💚" : "🌿"
       });
     }
 
@@ -725,7 +1045,7 @@ function initShooterGame() {
 
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
-      b.y -= 6;
+      b.y -= 6.5;
       ctx.font = "16px sans-serif";
       ctx.fillText("✨", b.x, b.y);
       if (b.y < -10) bullets.splice(i, 1);
@@ -740,7 +1060,7 @@ function initShooterGame() {
       let hit = false;
       for (let j = bullets.length - 1; j >= 0; j--) {
         const b = bullets[j];
-        if (Math.hypot(b.x - t.x, b.y - t.y) < 24) {
+        if (Math.hypot(b.x - t.x, b.y - t.y) < 25) {
           bullets.splice(j, 1);
           hit = true;
           break;
@@ -757,6 +1077,11 @@ function initShooterGame() {
           life: 1
         });
         targets.splice(i, 1);
+
+        if (score >= TARGET_SCORE) {
+          finishLevel1(true);
+          return;
+        }
         continue;
       }
 
@@ -784,34 +1109,302 @@ function initShooterGame() {
   loop();
 }
 
-function initCollectGame() {
+// ------------------------------------------
+// LEVEL 2: SERET KATA (WORD SEARCH LOVE NOTE)
+// ------------------------------------------
+function initLevel2WordSearch() {
   const container = document.getElementById("gameContainer");
-  foundHearts = new Set();
-  const icons = ["💚", "💚", "💚", "💚", "💚", "💚", "💚", "💚"];
+
+  const targetWords = ["SPECIAL", "MEMORY", "COMFORT", "SMILE", "LUCKY", "ALWAYS"];
+  const gridLetters = [
+    ["S", "P", "E", "C", "I", "A", "L", "M"],
+    ["M", "O", "N", "T", "H", "S", "Q", "E"],
+    ["I", "C", "O", "M", "F", "O", "R", "T"],
+    ["L", "U", "C", "K", "Y", "W", "X", "Z"],
+    ["E", "A", "L", "W", "A", "Y", "S", "V"],
+    ["G", "R", "E", "E", "N", "H", "U", "G"],
+    ["S", "W", "E", "E", "T", "I", "E", "K"],
+    ["L", "O", "V", "E", "Y", "O", "U", "R"]
+  ];
+
+  const foundWords = new Set();
+  const foundCells = new Set();
+  let selecting = false;
+  let startCell = null;
+  let currentSelection = [];
+
   container.innerHTML = `
     <div class="game-area">
-      <p id="gameStatus" style="font-weight:700;">0 / 8 charms collected</p>
-      <div class="heart-field">
-        ${Array.from({length: 8}, (_, i) => `<button class="heart" data-heart="${i}">?</button>`).join("")}
+      <p style="font-weight:700; margin-bottom:8px;">🔍 Words found: <span id="wsCount">0</span> / ${targetWords.length}</p>
+      <div class="ws-letter-box">
+        Sayang, every day with you feels a little more <span class="ws-bold" data-word="SPECIAL">SPECIAL</span>,
+        and every <span class="ws-bold" data-word="MEMORY">MEMORY</span> we make is something I want to keep forever.
+        Thank you for always being my <span class="ws-bold" data-word="COMFORT">COMFORT</span> and my favorite reason to
+        <span class="ws-bold" data-word="SMILE">SMILE</span>. I feel so <span class="ws-bold" data-word="LUCKY">LUCKY</span>
+        to call you mine, <span class="ws-bold" data-word="ALWAYS">ALWAYS</span>. ♡
+        <div style="margin-top:8px; font-size:11.5px; color:#5d7860; text-align:center;">
+          (Seret/usap huruf di kotak bawah untuk menemukan kata yang ditebalkan!)
+        </div>
       </div>
-      <p id="gameMessage" style="font-weight:700; color:#3a6635;"></p>
-    </div>`;
+      <div class="ws-grid" id="wsGrid"></div>
+      <div id="wsWinBox" style="margin-top:12px;"></div>
+    </div>
+  `;
 
-  container.querySelectorAll("[data-heart]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.heart);
-      if (foundHearts.has(id)) return;
-      foundHearts.add(id);
-      btn.textContent = icons[id];
-      btn.classList.add("found");
-      document.getElementById("gameStatus").textContent = `${foundHearts.size} / 8 charms collected`;
-      if (foundHearts.size === 8) {
-        document.getElementById("gameMessage").textContent =
-          "Yay! Ketemu semua! Hatiku bakal selalu jadi milikmu. 💚";
-        for (let i = 0; i < 16; i++) setTimeout(makeFloatingHeart, i * 90);
-      }
+  const gridEl = document.getElementById("wsGrid");
+
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const cell = document.createElement("div");
+      cell.className = "ws-cell";
+      cell.textContent = gridLetters[r][c];
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      gridEl.appendChild(cell);
+    }
+  }
+
+  function updateSelectingVisuals() {
+    gridEl.querySelectorAll(".ws-cell").forEach(el => {
+      const key = `${el.dataset.r},${el.dataset.c}`;
+      el.classList.toggle("selecting", currentSelection.includes(key));
+      el.classList.toggle("found", foundCells.has(key));
     });
+  }
+
+  function computeLineSelection(r0, c0, r1, c1) {
+    const dr = r1 - r0;
+    const dc = c1 - c0;
+    if (dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc)) {
+      const steps = Math.max(Math.abs(dr), Math.abs(dc));
+      const stepR = dr === 0 ? 0 : dr / Math.abs(dr);
+      const stepC = dc === 0 ? 0 : dc / Math.abs(dc);
+      const list = [];
+      for (let i = 0; i <= steps; i++) {
+        list.push(`${r0 + i * stepR},${c0 + i * stepC}`);
+      }
+      return list;
+    }
+    return [`${r0},${c0}`];
+  }
+
+  gridEl.addEventListener("pointerdown", (e) => {
+    const target = e.target.closest(".ws-cell");
+    if (!target) return;
+    selecting = true;
+    startCell = { r: Number(target.dataset.r), c: Number(target.dataset.c) };
+    currentSelection = [`${startCell.r},${startCell.c}`];
+    updateSelectingVisuals();
   });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!selecting || !startCell) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const cell = el ? el.closest(".ws-cell") : null;
+    if (!cell) return;
+    currentSelection = computeLineSelection(startCell.r, startCell.c, Number(cell.dataset.r), Number(cell.dataset.c));
+    updateSelectingVisuals();
+  });
+
+  window.addEventListener("pointerup", () => {
+    if (!selecting) return;
+    selecting = false;
+
+    const pickedStr = currentSelection
+      .map(k => {
+        const [r, c] = k.split(",").map(Number);
+        return gridLetters[r][c];
+      })
+      .join("");
+    const reversedStr = pickedStr.split("").reverse().join("");
+
+    const matchedWord = targetWords.find(w => w === pickedStr || w === reversedStr);
+    if (matchedWord && !foundWords.has(matchedWord)) {
+      foundWords.add(matchedWord);
+      currentSelection.forEach(k => foundCells.add(k));
+      document.getElementById("wsCount").textContent = foundWords.size;
+      const badge = container.querySelector(`.ws-bold[data-word="${matchedWord}"]`);
+      if (badge) badge.classList.add("found");
+
+      if (foundWords.size === targetWords.length) {
+        unlockedStage = Math.max(unlockedStage, 3);
+        document.getElementById("wsWinBox").innerHTML = `
+          <p style="font-weight:700; color:#3a6635; margin-bottom:8px;">Semua kata ketemu! Kamu hebat banget 💚</p>
+          <button class="small-button" id="goLv3Btn">Lanjut Level 3 (Final Stage) →</button>
+        `;
+        document.getElementById("goLv3Btn").onclick = () => renderGameHub(3);
+      }
+    }
+
+    currentSelection = [];
+    startCell = null;
+    updateSelectingVisuals();
+  });
+}
+
+// ------------------------------------------
+// LEVEL 3: RETRO HANDHELD MAZE (FIND YOUR WAY HOME)
+// ------------------------------------------
+function initLevel3Maze() {
+  const container = document.getElementById("gameContainer");
+
+  const baseMaze = [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 0, 1, 0, 1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 0, 0, 1, 0, 1],
+    [1, 0, 1, 1, 1, 0, 1, 0, 1],
+    [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 1, 1, 0, 1, 1, 1, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1]
+  ];
+
+  let player = { r: 7, c: 1 };
+  const goal = { r: 1, c: 7 };
+  let hearts = [
+    { r: 1, c: 1, taken: false },
+    { r: 3, c: 5, taken: false },
+    { r: 5, c: 1, taken: false }
+  ];
+  let steps = 0;
+  let won = false;
+
+  container.innerHTML = `
+    <div class="game-area">
+      <p style="font-weight:700; font-size:15px;">Always Finds Way Back to You 🏡</p>
+      <p style="font-size:12.5px; color:#5d7860; margin-bottom:10px;">Kumpulkan 3 💚 di labirin lalu jalan menuju rumah!</p>
+      <div class="handheld-body">
+        <div class="handheld-bezel">
+          <div class="handheld-hud">
+            <span>💚 <span id="mzHearts">0</span>/3</span>
+            <span>LOVE QUEST</span>
+            <span><span id="mzSteps">0</span> step</span>
+          </div>
+          <div class="maze-grid" id="mazeGrid"></div>
+        </div>
+        <div class="handheld-brand">SAGE BOY • LOVE SYSTEM</div>
+        <div class="handheld-controls">
+          <div class="dpad">
+            <div></div>
+            <button id="btnUp">▲</button>
+            <div></div>
+            <button id="btnLeft">◄</button>
+            <div></div>
+            <button id="btnRight">►</button>
+            <div></div>
+            <button id="btnDown">▼</button>
+            <div></div>
+          </div>
+          <div style="text-align:right;">
+            <button class="small-button alt" id="resetMazeBtn" style="font-size:12px; padding:6px 12px;">↻ Reset</button>
+          </div>
+        </div>
+      </div>
+      <div id="mazeWinBox" style="margin-top:12px;"></div>
+    </div>
+  `;
+
+  const mazeEl = document.getElementById("mazeGrid");
+
+  function renderMaze() {
+    mazeEl.innerHTML = "";
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const cell = document.createElement("div");
+        cell.className = `maze-cell ${baseMaze[r][c] === 1 ? "wall" : "path"}`;
+        if (player.r === r && player.c === c) {
+          cell.textContent = "🧸";
+        } else if (goal.r === r && goal.c === c) {
+          cell.textContent = "🏡";
+        } else {
+          const h = hearts.find(item => !item.taken && item.r === r && item.c === c);
+          if (h) cell.textContent = "💚";
+        }
+        mazeEl.appendChild(cell);
+      }
+    }
+    const collected = hearts.filter(h => h.taken).length;
+    document.getElementById("mzHearts").textContent = collected;
+    document.getElementById("mzSteps").textContent = steps;
+  }
+
+  function movePlayer(dr, dc) {
+    if (won) return;
+    const nr = player.r + dr;
+    const nc = player.c + dc;
+    if (baseMaze[nr][nc] === 1) return;
+
+    player = { r: nr, c: nc };
+    steps++;
+
+    const foundH = hearts.find(h => !h.taken && h.r === nr && h.c === nc);
+    if (foundH) foundH.taken = true;
+
+    renderMaze();
+
+    const collected = hearts.filter(h => h.taken).length;
+    if (nr === goal.r && nc === goal.c) {
+      if (collected < 3) {
+        document.getElementById("mazeWinBox").innerHTML = `
+          <p style="font-size:13px; font-weight:700; color:#5d7860;">Ambil semua 3 💚 dulu sebelum masuk rumah ya!</p>
+        `;
+      } else {
+        won = true;
+        unlockedStage = 4;
+        for (let i = 0; i < 14; i++) setTimeout(makeFloatingHeart, i * 80);
+        document.getElementById("mazeWinBox").innerHTML = `
+          <p style="font-weight:700; color:#3a6635; margin-bottom:8px;">🎉 Selamat! Kamu berhasil namatin semua game!</p>
+          <button class="small-button" id="openFinalAwardBtn">Buka Penghargaan Utama 🏆 →</button>
+        `;
+        document.getElementById("openFinalAwardBtn").onclick = () => renderGameHub(4);
+      }
+    }
+  }
+
+  document.getElementById("btnUp").onclick = () => movePlayer(-1, 0);
+  document.getElementById("btnDown").onclick = () => movePlayer(1, 0);
+  document.getElementById("btnLeft").onclick = () => movePlayer(0, -1);
+  document.getElementById("btnRight").onclick = () => movePlayer(0, 1);
+  document.getElementById("resetMazeBtn").onclick = () => initLevel3Maze();
+
+  renderMaze();
+}
+
+// ------------------------------------------
+// FINAL REWARD: BEST GIRLFRIEND AWARD
+// ------------------------------------------
+function renderFinalAward() {
+  const container = document.getElementById("gameContainer");
+
+  container.innerHTML = `
+    <div class="award-card">
+      <div class="award-inner">
+        <div class="award-medal">🏆</div>
+        <p class="eyebrow" style="margin-bottom:4px;">certificate of excellence</p>
+        <h2 style="font-family:'Playfair Display', serif; font-size:25px; color:#233b27;">Best Girlfriend Award</h2>
+        <p style="font-size:12.5px; color:#5d7860; margin-top:6px;">Diberikan dengan penuh cinta kepada:</p>
+        <div class="award-recipient">${escapeHTML(girlfriendName)}</div>
+        <p style="font-size:13px; line-height:1.65; color:#355438; max-width:340px; margin:0 auto;">
+          Atas kesabaran, kehangatan, dan tawa yang selalu bikin hubungan kita terasa dekat walau terpisah jarak. Terima kasih sudah jadi rumah terbaik buat aku. ♡
+        </p>
+        <div class="award-badges">
+          <span class="award-badge">🌿 Distance-Proof Heart</span>
+          <span class="award-badge">💚 100% Sweetest Partner</span>
+          <span class="award-badge">✨ #1 Favorite Person</span>
+        </div>
+        <button class="small-button" id="celebrateAwardBtn" style="margin-top:4px;">💚 Rayakan Kemenangan!</button>
+        <div class="award-sign">
+          <span>Status: <b>Official Winner</b></span>
+          <span>Signed by: <b>${escapeHTML(myName)}</b></span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("celebrateAwardBtn").onclick = () => {
+    for (let i = 0; i < 16; i++) setTimeout(makeFloatingHeart, i * 65);
+  };
 }
 
 function escapeHTML(text) {
