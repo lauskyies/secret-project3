@@ -103,8 +103,8 @@ function openFeature(feature) {
         <h1 class="feature-title">A Bouquet in Code 🪷</h1>
         <p class="feature-subtitle">Geser buketnya buat muter, atau tekan tombol di bawah!</p>
         <div class="garden-box" style="padding:14px;">
-          <canvas id="bouquetCanvas" width="440" height="390"
-                  style="width:100%; max-width:440px; height:390px; display:block; margin:0 auto; border-radius:16px; background:#111d14; border:2px solid #3a6635; touch-action:none; cursor:grab;"></canvas>
+          <canvas id="bouquetCanvas" width="880" height="780"
+                  style="width:100%; max-width:440px; height:390px; display:block; margin:0 auto; border-radius:16px; background:#0d1410; border:2px solid #3a6635; touch-action:none; cursor:grab;"></canvas>
           <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
             <button class="small-button alt" id="bqPause">⏯ Pause</button>
             <button class="small-button alt" id="bqRev">🔄 Reverse</button>
@@ -148,7 +148,7 @@ function openFeature(feature) {
 
 // ==========================================
 // --- BAGIAN 2 YANG DIGANTI ---
-// 3D ASCII BOUQUET ENGINE (PORTED FROM PYTHON)
+// 3D ASCII BOUQUET ENGINE (HD DETAIL VERSION)
 // ==========================================
 function startAsciiBouquet() {
   const canvas = document.getElementById("bouquetCanvas");
@@ -321,7 +321,7 @@ function startAsciiBouquet() {
 
   function buildScene() {
     const rnd = seededRandom(21);
-    const K = 0.95;
+    const K = 1.45;
     const n1 = (n) => Math.max(3, Math.floor(n * K));
     const pts = [];
     const P = (x, y, z, n, pal, tone = 0.0, two = true, ov = null, zb = 0.0) => {
@@ -367,7 +367,7 @@ function startAsciiBouquet() {
       const base = add(pos, axis, -0.03);
       if (base[1] > STEM_CUT) {
         const tcut = (base[1] - STEM_CUT) / (base[1] - NECK[1]);
-        const ns = n1(20);
+        const ns = n1(22);
         for (let j = 0; j < ns; j++) {
           const tt = (tcut * j) / (ns - 1);
           P(base[0] + (NECK[0] - base[0]) * tt, base[1] + (NECK[1] - base[1]) * tt, base[2] + (NECK[2] - base[2]) * tt,
@@ -376,7 +376,7 @@ function startAsciiBouquet() {
       }
       if (kind === HYDRA) {
         const hChars = "*o+*";
-        for (let k = 0; k < n1(65); k++) {
+        for (let k = 0; k < n1(70); k++) {
           const v = norm([rnd() - 0.5, rnd() - 0.5, rnd() - 0.5]);
           const q = add(pos, v, R * (0.78 + rnd() * 0.22));
           P(q[0], q[1], q[2], v, BLUE, -0.1 + rnd() * 0.22, false, hChars[Math.floor(rnd() * 4)]);
@@ -423,11 +423,11 @@ function startAsciiBouquet() {
       }
     }
 
-    const rings = n1(48), twoPi = 2 * Math.PI;
+    const rings = n1(52), twoPi = 2 * Math.PI;
     for (let i = 0; i < rings; i++) {
       const t = i / (rings - 1);
       const r = R0 + (R1 - R0) * t;
-      const cnt = Math.max(10, Math.floor(165 * r * K));
+      const cnt = Math.max(10, Math.floor(170 * r * K));
       for (let j = 0; j < cnt; j++) {
         const ph = ((j + rnd() * 0.9) / cnt) * twoPi;
         const c = Math.cos(ph), s = Math.sin(ph);
@@ -474,10 +474,10 @@ function startAsciiBouquet() {
         }
       }
     };
-    collar(0.24, 0.45, 0.34, 0.66, 16, 110, TISSUE, 0.07, 0.07, 0.4);
-    collar(0.24, 0.56, 0.32, 0.50, 12, 95, TISSUE_LAV, 0.06, 0.06, 2.0);
+    collar(0.24, 0.45, 0.34, 0.66, 18, 120, TISSUE, 0.07, 0.07, 0.4);
+    collar(0.24, 0.56, 0.32, 0.50, 14, 100, TISSUE_LAV, 0.06, 0.06, 2.0);
 
-    const br = coneR(BY) + 0.012, nb = n1(100);
+    const br = coneR(BY) + 0.012, nb = n1(110);
     for (let j = 0; j < nb; j++) {
       const ph = (j / nb) * twoPi, c = Math.cos(ph), s = Math.sin(ph);
       for (const dy of [-0.016, -0.005, 0.005, 0.016]) {
@@ -490,11 +490,11 @@ function startAsciiBouquet() {
     const bow = (xx, yy, h) => [xx * e1[0] + yy * e2[0] + nB[0] * h, k0y + xx * e1[1] + yy * e2[1] + nB[1] * h, k0z + xx * e1[2] + yy * e2[2] + nB[2] * h];
     for (const side of [-1, 1]) {
       const dx2 = side * Math.cos(0.42), dy2 = Math.sin(0.42), px = -dy2, py = dx2;
-      for (let iu = 0; iu < 22; iu++) {
-        const u = 0.06 + (0.94 * iu) / 21;
+      for (let iu = 0; iu < 26; iu++) {
+        const u = 0.06 + (0.94 * iu) / 25;
         const wv = 0.075 * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, 0.8))), 0.8) * Math.min(1.0, 0.35 + u * 1.2);
-        for (let iv = 0; iv < 9; iv++) {
-          const v = (iv / 8) * 2 - 1;
+        for (let iv = 0; iv < 11; iv++) {
+          const v = (iv / 10) * 2 - 1;
           const p = bow(dx2 * 0.20 * u + px * wv * v, dy2 * 0.20 * u + py * wv * v, 0.010);
           P(p[0], p[1], p[2], nB, RIBBON, 0.26 - 0.34 * (1 - Math.abs(v)) * Math.sin(Math.PI * u) + (Math.abs(v) > 0.8 ? 0.10 : 0.0), true, null, 0.01);
         }
@@ -503,26 +503,26 @@ function startAsciiBouquet() {
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * twoPi + (rnd() - 0.5) * 0.4, ca_ = Math.cos(a), sa_ = Math.sin(a);
       const spread = 0.02 + rnd() * 0.05, ey = -0.56 - rnd() * 0.03;
-      for (let j = 0; j < 22; j++) {
-        const t = j / 21, rad = 0.02 + (spread - 0.02) * t;
+      for (let j = 0; j < 26; j++) {
+        const t = j / 25, rad = 0.02 + (spread - 0.02) * t;
         P(rad * ca_, Y0 + 0.04 + (ey - Y0 - 0.04) * t, rad * sa_, [ca_, 0.0, sa_], GREENS, 0.0);
       }
       P(spread * ca_, ey, spread * sa_, [ca_, -1.0, sa_], CUT_END, 0.2, true, "o", 0.01);
     }
 
     const babies = [], sparkles = [], flies = [], stars = [];
-    for (let i = 0; i < n1(110); i++) {
+    for (let i = 0; i < n1(130); i++) {
       const a = rnd() * twoPi, el = 0.15 + rnd() * 1.3, rr = 0.62 + rnd() * 0.26;
       babies.push([rr * Math.cos(a) * Math.cos(el), CEN[1] + rr * Math.sin(el), rr * Math.sin(a) * Math.cos(el), rnd() * 6.28]);
     }
-    for (let i = 0; i < 36; i++) {
+    for (let i = 0; i < 40; i++) {
       const a = rnd() * twoPi, rr = 0.80 + rnd() * 0.25;
       sparkles.push([rr * Math.cos(a), -0.3 + rnd() * 1.3, rr * Math.sin(a), rnd() * 6.28, 1.5 + rnd() * 2.5]);
     }
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 12; i++) {
       flies.push([0.85 + rnd() * 0.3, -0.2 + rnd() * 1.1, (0.4 + rnd() * 0.5) * (rnd() > 0.5 ? 1 : -1), rnd() * 6.28]);
     }
-    for (let i = 0; i < 55; i++) {
+    for (let i = 0; i < 70; i++) {
       stars.push([rnd(), rnd(), rnd() * 6.28, 0.6 + rnd() * 1.6]);
     }
     return { pts, flowers, babies, sparkles, flies, stars };
@@ -531,13 +531,13 @@ function startAsciiBouquet() {
   function dynamicPoints(t) {
     const out = [];
     for (const side of [-1, 1]) {
-      for (let i = 0; i < 20; i++) {
-        const u = i / 19;
+      for (let i = 0; i < 24; i++) {
+        const u = i / 23;
         const sway = 0.035 * Math.sin(t * 1.7 + side * 0.9 + u * 2.0) * u;
         const xo = side * (0.040 + 0.065 * u) + sway;
         const y = BY - 0.045 - 0.30 * u;
-        for (let j = 0; j < 5; j++) {
-          const v = (j / 4) * 2 - 1;
+        for (let j = 0; j < 6; j++) {
+          const v = (j / 5) * 2 - 1;
           if (u > 1 - 0.14 * (1 - Math.abs(v))) continue;
           const [x, z, nn] = onCone(xo + 0.020 * v, y, 0.016);
           out.push([x, y, z, nn[0], nn[1], nn[2], RIBBON, 0.28 + 0.2 * Math.sin(5 * u + side) + 0.08 * (1 - Math.abs(v)), true, null, 0.015]);
@@ -548,10 +548,10 @@ function startAsciiBouquet() {
     const ax = Math.sin(th), ay = -Math.cos(th), px = Math.cos(th), py = Math.sin(th);
     const tx = ax * 0.07, ty = BY - 0.02 + ay * 0.07;
     const hw = 0.050, hh = 0.068;
-    for (let i = 0; i < 6; i++) {
-      for (let j = 0; j < 8; j++) {
-        const qx = ((i / 5) * 2 - 1) * hw, qy = (j / 7) * 2 * hh;
-        const edge = i === 0 || i === 5 || j === 0 || j === 7;
+    for (let i = 0; i < 7; i++) {
+      for (let j = 0; j < 9; j++) {
+        const qx = ((i / 6) * 2 - 1) * hw, qy = (j / 8) * 2 * hh;
+        const edge = i === 0 || i === 6 || j === 0 || j === 8;
         const [x, z, nn] = onCone(tx + px * qx + ax * qy, ty + py * qx + ay * qy, 0.046);
         out.push([x, ty + py * qx + ay * qy, z, nn[0], nn[1], nn[2], TAG_PAL, edge ? 0.0 : 0.26, true, null, 0.02]);
       }
@@ -562,12 +562,12 @@ function startAsciiBouquet() {
   }
 
   const scene = buildScene();
-  const cols = 66, rows = 36, viewRows = 31;
+  const cols = 112, rows = 58, viewRows = 51;
   const hearts = [], petals = [];
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 16; i++) {
     hearts.push([Math.random(), Math.random() * 1.2, 0.03 + Math.random() * 0.05, Math.random() * 6.28, HEART_COLORS[i % HEART_COLORS.length]]);
   }
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 24; i++) {
     petals.push([Math.random(), Math.random() * 1.2, 0.05 + Math.random() * 0.06, Math.random() * 6.28, PETAL_COLORS[i % PETAL_COLORS.length]]);
   }
 
@@ -610,11 +610,15 @@ function startAsciiBouquet() {
     const colors = Array.from({ length: rows }, () => Array(cols).fill(0));
     const zbuf = Array.from({ length: rows }, () => Array(cols).fill(-1e9));
 
-    const scale = Math.min((viewRows - 2) / 1.80, (cols - 2) / 3.5);
+    const cellW = canvas.width / cols;
+    const cellH = canvas.height / rows;
+    const aspect = cellH / cellW;
+
+    const scale = Math.min((viewRows - 2) / 1.82, (cols - 2) / (1.95 * aspect));
     const tilt = TILT_BASE + 0.035 * Math.sin(t * 0.5);
     const ca = Math.cos(ang), sa = Math.sin(ang);
     const ct = Math.cos(tilt), st = Math.sin(tilt);
-    const sxs = scale * 2.0, cx = cols / 2, cy = 1 + (TOP_Y - PIVOT_Y) * scale;
+    const sxs = scale * aspect, cx = cols / 2, cy = 2 + (TOP_Y - PIVOT_Y) * scale;
 
     const plot = (c, r, z, ch, colr) => {
       if (r >= 0 && r < viewRows && c >= 0 && c < cols && z > zbuf[r][c]) {
@@ -798,24 +802,42 @@ function startAsciiBouquet() {
       }
     }
 
+    // Gambar grid buket 3D
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.font = `bold ${Math.ceil(cellH * 1.05)}px monospace`;
+    ctx.textBaseline = "top";
+    ctx.textAlign = "center";
+
+    for (let r = 0; r < viewRows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const ch = chars[r][c];
+        if (ch === " ") continue;
+        ctx.fillStyle = ansiToHex(colors[r][c]);
+        ctx.fillText(ch, (c + 0.5) * cellW, r * cellH);
+      }
+    }
+
+    // Header "for ..." & Pesan Typewriter
     const shift = Math.floor(t * 8);
     if (TO_NAME) {
+      ctx.font = "bold 24px monospace";
       const label = "for " + TO_NAME;
-      const st0 = Math.max(0, Math.floor((cols - label.length) / 2));
+      const totalW = label.length * 14.5;
+      const startX = (canvas.width - totalW) / 2 + 7;
       for (let i = 0; i < label.length; i++) {
-        if (st0 + i < cols && label[i] !== " ") {
-          chars[0][st0 + i] = label[i];
-          colors[0][st0 + i] = MSG_COLORS[(i + shift) % MSG_COLORS.length];
-        }
+        if (label[i] === " ") continue;
+        ctx.fillStyle = ansiToHex(MSG_COLORS[(i + shift) % MSG_COLORS.length]);
+        ctx.fillText(label[i], startX + i * 14.5, 10);
       }
     }
 
     const rawMsg = MESSAGES[msgIdx];
+    const maxChars = 64;
     const words = rawMsg.split(" ");
     const lines = [];
     let curLine = "";
     for (const w of words) {
-      if ((curLine + " " + w).trim().length <= cols - 4) {
+      if ((curLine + " " + w).trim().length <= maxChars) {
         curLine = (curLine + " " + w).trim();
       } else {
         if (curLine) lines.push(curLine);
@@ -823,7 +845,7 @@ function startAsciiBouquet() {
       }
     }
     if (curLine) lines.push(curLine);
-    const visLines = lines.slice(0, 3);
+    const visLines = lines.slice(0, 2);
     const nTotal = visLines.reduce((acc, s) => acc + s.length, 0);
     const tt = t - msgT0;
     const typeD = nTotal / 28.0, hold = 2.6 + 0.03 * nTotal, eraseD = 0.9;
@@ -833,49 +855,27 @@ function startAsciiBouquet() {
     else if (tt < typeD + hold + eraseD) { lo = Math.floor(((tt - typeD - hold) / eraseD) * nTotal); hi = nTotal; }
     else { msgIdx = (msgIdx + 1) % MESSAGES.length; msgT0 = t; }
 
+    ctx.font = "bold 19px monospace";
     let idx = 0;
     visLines.forEach((line, li) => {
-      const r = viewRows + li;
-      if (r >= rows - 1) return;
-      const start = Math.max(0, Math.floor((cols - line.length) / 2));
+      const yPos = canvas.height - 86 + li * 24;
+      const charW = 11.4;
+      const startX = (canvas.width - line.length * charW) / 2 + charW / 2;
       for (let i = 0; i < line.length; i++) {
-        const c = start + i;
-        if (c < cols) {
-          if (idx >= lo && idx < hi && line[i] !== " ") {
-            chars[r][c] = line[i];
-            colors[r][c] = MSG_COLORS[(idx + shift) % MSG_COLORS.length];
-          } else if (idx === hi && lo === 0 && hi < nTotal && Math.floor(t * 3) % 2 === 0) {
-            chars[r][c] = "_";
-            colors[r][c] = 211;
-          }
+        if (idx >= lo && idx < hi && line[i] !== " ") {
+          ctx.fillStyle = ansiToHex(MSG_COLORS[(idx + shift) % MSG_COLORS.length]);
+          ctx.fillText(line[i], startX + i * charW, yPos);
+        } else if (idx === hi && lo === 0 && hi < nTotal && Math.floor(t * 3) % 2 === 0) {
+          ctx.fillStyle = ansiToHex(211);
+          ctx.fillText("_", startX + i * charW, yPos);
         }
         idx++;
       }
     });
 
-    const sstart = Math.max(0, Math.floor((cols - SIGNATURE.length) / 2));
-    for (let i = 0; i < SIGNATURE.length; i++) {
-      if (sstart + i < cols && SIGNATURE[i] !== " ") {
-        chars[rows - 1][sstart + i] = SIGNATURE[i];
-        colors[rows - 1][sstart + i] = 244;
-      }
-    }
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const cellW = canvas.width / cols;
-    const cellH = canvas.height / rows;
-    ctx.font = `bold ${Math.floor(cellH * 0.95)}px monospace`;
-    ctx.textBaseline = "top";
-    ctx.textAlign = "center";
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const ch = chars[r][c];
-        if (ch === " ") continue;
-        ctx.fillStyle = ansiToHex(colors[r][c]);
-        ctx.fillText(ch, (c + 0.5) * cellW, r * cellH);
-      }
-    }
+    ctx.font = "15px monospace";
+    ctx.fillStyle = "#88998c";
+    ctx.fillText(SIGNATURE, canvas.width / 2, canvas.height - 28);
 
     activeAnimationId = requestAnimationFrame(renderFrame);
   }
@@ -1022,11 +1022,13 @@ function initShooterGame() {
   function loop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    // Auto-shoot peluru kecil biar gampang dimainkan satu tangan di HP
     shootTimer++;
     if (shootTimer % 18 === 0) {
       bullets.push({ x: playerX, y: canvas.height - 42 });
     }
 
+    // Spawn love yang turun
     spawnCounter++;
     if (spawnCounter % 48 === 0) {
       const icons = ["💚", "💚", "💚", "💚"];
@@ -1038,10 +1040,12 @@ function initShooterGame() {
       });
     }
 
+    // Gambar peluncur di bawah
     ctx.font = "30px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("🏹", playerX, canvas.height - 14);
 
+    // Update & gambar peluru
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
       b.y -= 6;
@@ -1050,12 +1054,14 @@ function initShooterGame() {
       if (b.y < -10) bullets.splice(i, 1);
     }
 
+    // Update & gambar target love
     for (let i = targets.length - 1; i >= 0; i--) {
       const t = targets[i];
       t.y += t.speed;
       ctx.font = "28px sans-serif";
       ctx.fillText(t.icon, t.x, t.y);
 
+      // Cek tabrakan peluru dengan target
       let hit = false;
       for (let j = bullets.length - 1; j >= 0; j--) {
         const b = bullets[j];
@@ -1082,6 +1088,7 @@ function initShooterGame() {
       if (t.y > canvas.height + 20) targets.splice(i, 1);
     }
 
+    // Kalimat manis yang muncul tiap love tertembak
     for (let i = popTexts.length - 1; i >= 0; i--) {
       const p = popTexts[i];
       p.y -= 0.9;
