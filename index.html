@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4a8243">
+  <title>A little gift for you ♡</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="floating-hearts" aria-hidden="true"></div>
+
+  <main>
+    <!-- 1. HALAMAN AWAL -->
+    <section id="welcome" class="screen active-screen">
+      <div class="window-card">
+        <div class="window-bar">
+          <div class="dots"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span></div>
+          <span>monthsary_gift.exe</span>
+          <span>🌿</span>
+        </div>
+        <div class="card-body center">
+          <div class="tiny-flower" aria-hidden="true">✿</div>
+          <p class="eyebrow">a little something, just for you</p>
+          <h1>Hello, my love! <span>♡</span></h1>
+          <p class="copy-text">
+            Happy monthsary, sweetheart!<br>
+            There's a little gift from me. Do you want to see your gift?
+          </p>
+          <div class="button-row">
+            <button class="btn primary" id="yesBtn">Yes, please! ♡</button>
+            <button class="btn secondary" id="noBtn">No, thanks</button>
+          </div>
+          <p class="small-note">made with lots of love 🍃</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. JIKA PILIH NO, THANKS -->
+    <section id="noScreen" class="screen hidden">
+      <div class="window-card">
+        <div class="window-bar">
+          <div class="dots"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span></div>
+          <span>oops.exe</span>
+          <span>🥀</span>
+        </div>
+        <div class="card-body center">
+          <div class="sad-sticker" aria-hidden="true">🥺</div>
+          <h1>Oh nooo...</h1>
+          <p class="copy-text">
+            I promise you'll like it!<br>
+            Won't you give it a little try?
+          </p>
+          <div class="button-row">
+            <button class="btn primary" id="tryAgainBtn">Try again ♡</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HALAMAN UTAMA (5 KARTU FULL ICON UKURAN SAMA) -->
+    <section id="giftHome" class="screen hidden">
+      <div class="home-wrap">
+        <header class="site-header">
+          <div class="window-bar">
+            <div class="dots"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span></div>
+            <span></span>
+            <span>✿</span>
+          </div>
+          <div class="header-body">
+            <h1>These are special for<br><span>my lovely girlfriend</span> ♡</h1>
+            <p class="copy-text">Tap any card below to open your little surprises.</p>
+          </div>
+        </header>
+
+        <div class="gift-grid">
+          <button class="gift-card" data-open="letter" aria-label="Love Letter">
+            <div class="mini-bar">● ● ● <span class="badge">01</span></div>
+            <div class="card-inner icon-only">
+              <span class="big-emoji">💌</span>
+            </div>
+          </button>
+
+          <button class="gift-card" data-open="flowers" aria-label="Virtual Flower">
+            <div class="mini-bar">● ● ● <span class="badge">02</span></div>
+            <div class="card-inner icon-only">
+              <span class="big-emoji">🪷</span>
+            </div>
+          </button>
+
+          <button class="gift-card" data-open="reasons" aria-label="100 Reasons Why I Love You">
+            <div class="mini-bar">● ● ● <span class="badge">03</span></div>
+            <div class="card-inner icon-only">
+              <span class="big-emoji">💚</span>
+            </div>
+          </button>
+
+          <button class="gift-card" data-open="music" aria-label="Music">
+            <div class="mini-bar">● ● ● <span class="badge">04</span></div>
+            <div class="card-inner icon-only">
+              <span class="big-emoji">🎧</span>
+            </div>
+          </button>
+
+          <button class="gift-card" data-open="game" aria-label="Mini Games">
+            <div class="mini-bar">● ● ● <span class="badge">05</span></div>
+            <div class="card-inner icon-only">
+              <span class="big-emoji">🎮</span>
+            </div>
+          </button>
+        </div>
+
+        <footer>made with all my love ♡</footer>
+      </div>
+    </section>
+
+    <!-- 4. TAMPILAN ISI TIAP FITUR -->
+    <section id="featureScreen" class="screen hidden">
+      <div class="window-card">
+        <div class="window-bar">
+          <div class="dots"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span></div>
+          <span id="featureFileName">gift_view.exe</span>
+          <span>💚</span>
+        </div>
+        <div class="card-body">
+          <button class="back-button" id="backBtn">← back to your gifts</button>
+          <div id="featureContent" class="fade-panel"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
