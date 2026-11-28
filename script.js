@@ -100,12 +100,12 @@ function openFeature(feature) {
       featureContent.innerHTML = `
         <p class="eyebrow" style="display:table; margin: 0 auto 8px;">a little garden made just for you</p>
         <h1 class="feature-title">Blooming Lilies for You 🪷</h1>
-        <p class="feature-subtitle">Tap anywhere on the garden to make the lilies bloom & sparkle!</p>
+        <p class="feature-subtitle">Watch the lilies grow & bloom — tap layar buat munculin love!</p>
         <div class="garden-box">
-          <canvas id="lilyCanvas" width="440" height="310"></canvas>
-          <p style="font-weight:700; color:#3a6635; margin-top:10px; font-size:13.5px;">
-            Bunga lili ini akan terus mekar buat kamu 🌿♡
-          </p>
+          <canvas id="lilyCanvas" width="440" height="330"></canvas>
+          <div style="display:flex; gap:8px; justify-content:center; margin-top:10px;">
+            <button class="small-button alt" id="replayLilyBtn">🌱 Replay Grow</button>
+          </div>
         </div>`;
       startLilyGarden();
     } else if (feature === "reasons") {
@@ -143,158 +143,417 @@ function openFeature(feature) {
 }
 
 // ==========================================
-// ANIMASI BUNGA LILI BERGOYANG & MEKAR
+// ANIMASI BUNGA LILI TUMBUH DARI BAWAH & GELEMBUNG LOVE (SAGE PALETTE)
 // ==========================================
 function startLilyGarden() {
   const canvas = document.getElementById("lilyCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
 
-  let bloomBoost = 0;
-  const sparkles = [];
-  const lilies = [
-    { x: 125, baseY: 295, stemH: 135, scale: 0.85, phase: 0.3, tint: "#fff7fb" },
-    { x: 220, baseY: 300, stemH: 175, scale: 1.08, phase: 1.2, tint: "#ffffff" },
-    { x: 315, baseY: 295, stemH: 140, scale: 0.88, phase: 2.1, tint: "#fff4f8" }
+  let startTime = performance.now();
+
+  // Kilau lembut di latar pastel hijau
+  const sparklesBg = Array.from({ length: 30 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * (canvas.height - 65),
+    r: 1 + Math.random() * 1.6,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  // Rumput ramping di kiri, tengah bawah, dan kanan
+  const grasses = [
+    { baseX: 112, h: 170, curve: -26, w: 4.5, delay: 0.1, phase: 0.2 },
+    { baseX: 96, h: 108, curve: -34, w: 3.5, delay: 0.2, phase: 0.8 },
+    { baseX: 128, h: 82, curve: -14, w: 3, delay: 0.25, phase: 1.4 },
+    { baseX: 155, h: 46, curve: -18, w: 2.8, delay: 0.3, phase: 0.5 },
+    { baseX: 185, h: 40, curve: -10, w: 2.5, delay: 0.35, phase: 1.1 },
+    { baseX: 255, h: 42, curve: 12, w: 2.5, delay: 0.35, phase: 1.7 },
+    { baseX: 282, h: 48, curve: 20, w: 2.8, delay: 0.3, phase: 2.1 },
+    { baseX: 328, h: 162, curve: 28, w: 4.5, delay: 0.15, phase: 1.0 },
+    { baseX: 344, h: 102, curve: 35, w: 3.5, delay: 0.25, phase: 1.9 },
+    { baseX: 312, h: 78, curve: 15, w: 3, delay: 0.3, phase: 2.5 }
   ];
+
+  // 4 Tangkai Bunga Lily (1 tinggi di atas tengah, 3 di baris bawahnya)
+  const lilies = [
+    {
+      baseX: 215, topX: 168, topY: 162,
+      ctrlX: 190, ctrlY: 245,
+      scale: 0.88, tilt: -0.22, delay: 0.35, phase: 0.4,
+      petalMain: "#ffffff", petalTip: "#f3faef", petalBase: "#cbe5c5",
+      leaves: [
+        { t: 0.35, dir: -1, len: 54, angle: -0.65 },
+        { t: 0.58, dir: -1, len: 46, angle: -0.55 },
+        { t: 0.48, dir: 1, len: 42, angle: 0.6 }
+      ]
+    },
+    {
+      baseX: 222, topX: 220, topY: 108,
+      ctrlX: 221, ctrlY: 215,
+      scale: 0.98, tilt: 0.0, delay: 0.2, phase: 1.2,
+      petalMain: "#ffffff", petalTip: "#f7fcf5", petalBase: "#bfe0b8",
+      leaves: [
+        { t: 0.32, dir: -1, len: 52, angle: -0.6 },
+        { t: 0.45, dir: 1, len: 54, angle: 0.62 },
+        { t: 0.66, dir: -1, len: 44, angle: -0.52 },
+        { t: 0.72, dir: 1, len: 44, angle: 0.52 }
+      ]
+    },
+    {
+      baseX: 225, topX: 226, topY: 166,
+      ctrlX: 225, ctrlY: 250,
+      scale: 0.92, tilt: 0.04, delay: 0.45, phase: 2.0,
+      petalMain: "#fffdf9", petalTip: "#f3faef", petalBase: "#cbe5c5",
+      leaves: [
+        { t: 0.30, dir: 1, len: 50, angle: 0.65 },
+        { t: 0.55, dir: -1, len: 45, angle: -0.58 }
+      ]
+    },
+    {
+      baseX: 230, topX: 276, topY: 158,
+      ctrlX: 254, ctrlY: 244,
+      scale: 0.88, tilt: 0.24, delay: 0.55, phase: 2.8,
+      petalMain: "#ffffff", petalTip: "#f3faef", petalBase: "#cbe5c5",
+      leaves: [
+        { t: 0.38, dir: 1, len: 54, angle: 0.65 },
+        { t: 0.60, dir: 1, len: 45, angle: 0.55 },
+        { t: 0.50, dir: -1, len: 42, angle: -0.6 }
+      ]
+    }
+  ];
+
+  // Gelembung lingkaran love + hati melayang
+  const heartBubbles = [];
+
+  function spawnHeartBubble(x, y, hasRing = true, customScale = null) {
+    heartBubbles.push({
+      x: x ?? (55 + Math.random() * (canvas.width - 110)),
+      y: y ?? (120 + Math.random() * 165),
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: -(0.35 + Math.random() * 0.45),
+      scale: customScale ?? (0.55 + Math.random() * 0.6),
+      hasRing,
+      life: 0,
+      maxLife: 3.2 + Math.random() * 2.2,
+      wobble: Math.random() * Math.PI * 2
+    });
+  }
+
+  function seedInitialBubbles() {
+    heartBubbles.length = 0;
+    spawnHeartBubble(132, 190, true, 1.05);
+    spawnHeartBubble(308, 172, true, 0.85);
+    spawnHeartBubble(392, 115, true, 1.12);
+    spawnHeartBubble(395, 240, true, 0.9);
+    spawnHeartBubble(285, 82, true, 0.55);
+    spawnHeartBubble(60, 150, false, 0.85);
+    spawnHeartBubble(382, 148, false, 0.75);
+  }
+
+  seedInitialBubbles();
+
+  document.getElementById("replayLilyBtn").onclick = () => {
+    startTime = performance.now();
+    seedInitialBubbles();
+  };
 
   canvas.addEventListener("pointerdown", (e) => {
     const rect = canvas.getBoundingClientRect();
     const cx = ((e.clientX - rect.left) / rect.width) * canvas.width;
     const cy = ((e.clientY - rect.top) / rect.height) * canvas.height;
-    bloomBoost = 1;
-    for (let i = 0; i < 14; i++) {
-      sparkles.push({
-        x: cx,
-        y: cy,
-        vx: (Math.random() - 0.5) * 3.2,
-        vy: -Math.random() * 2.8 - 0.6,
-        life: 1,
-        char: Math.random() > 0.5 ? "✦" : "♡"
-      });
+    spawnHeartBubble(cx, cy, true, 1.1);
+    for (let i = 0; i < 4; i++) {
+      spawnHeartBubble(
+        cx + (Math.random() - 0.5) * 45,
+        cy + (Math.random() - 0.5) * 35,
+        Math.random() > 0.5,
+        0.5 + Math.random() * 0.45
+      );
     }
   });
 
-  function drawLilyFlower(x, y, scale, openFactor, tint) {
+  function easeOutCubic(x) {
+    return 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  }
+
+  function easeOutBack(x) {
+    x = Math.min(1, Math.max(0, x));
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  }
+
+  function quadPoint(p0, p1, p2, t) {
+    const inv = 1 - t;
+    return {
+      x: inv * inv * p0.x + 2 * inv * t * p1.x + t * t * p2.x,
+      y: inv * inv * p0.y + 2 * inv * t * p1.y + t * t * p2.y
+    };
+  }
+
+  function drawHeartShape(x, y, size, color, alpha) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.scale(scale * openFactor, scale * openFactor);
-
-    // 6 kelopak bunga lili yang elegan
-    for (let i = 0; i < 6; i++) {
-      ctx.save();
-      ctx.rotate((i * Math.PI) / 3);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(-16, -18, -14, -48, 0, -58);
-      ctx.bezierCurveTo(14, -48, 16, -18, 0, 0);
-      ctx.fillStyle = i % 2 === 0 ? tint : "#f3faef";
-      ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = "#4a8243";
-      ctx.stroke();
-
-      // Garis halus di tengah kelopak
-      ctx.beginPath();
-      ctx.moveTo(0, -6);
-      ctx.lineTo(0, -40);
-      ctx.strokeStyle = "rgba(134, 179, 126, 0.55)";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Putik & benang sari khas bunga lili
-    for (let s = -2; s <= 2; s++) {
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(s * 6, -14, s * 9, -22);
-      ctx.strokeStyle = "#62a359";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.ellipse(s * 9, -23, 3.2, 1.8, 0.3, 0, Math.PI * 2);
-      ctx.fillStyle = "#e6a15c";
-      ctx.fill();
-    }
-
+    ctx.scale(size, size);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, Math.PI * 2);
-    ctx.fillStyle = "#a3d49b";
+    ctx.moveTo(0, 4);
+    ctx.bezierCurveTo(0, 1, -6, -4, -10, -4);
+    ctx.bezierCurveTo(-16, -4, -16, 4, -16, 4);
+    ctx.bezierCurveTo(-16, 10, -8, 15, 0, 21);
+    ctx.bezierCurveTo(8, 15, 16, 10, 16, 4);
+    ctx.bezierCurveTo(16, 4, 16, -4, 10, -4);
+    ctx.bezierCurveTo(6, -4, 0, 1, 0, 4);
     ctx.fill();
     ctx.restore();
   }
 
-  let t = 0;
-  function animate() {
-    t += 0.03;
-    bloomBoost = Math.max(0, bloomBoost - 0.015);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function drawLeaf(x, y, len, angle, grow, sway) {
+    if (grow <= 0.02) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle + sway);
+    ctx.scale(grow, grow);
 
-    // Rumput lembut di bawah
-    ctx.fillStyle = "#bfe0b8";
+    const grad = ctx.createLinearGradient(0, 0, 0, -len);
+    grad.addColorStop(0, "#3a6635");
+    grad.addColorStop(0.55, "#5da656");
+    grad.addColorStop(1, "#82c47b");
+
     ctx.beginPath();
-    ctx.ellipse(220, 308, 210, 26, 0, 0, Math.PI * 2);
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-len * 0.28, -len * 0.48, 0, -len);
+    ctx.quadraticCurveTo(len * 0.28, -len * 0.48, 0, 0);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = "#3a6635";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, -3);
+    ctx.lineTo(0, -len * 0.8);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawLilyHead(x, y, scale, tilt, bloom, lily, t) {
+    if (bloom <= 0.01) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt + Math.sin(t * 1.4 + lily.phase) * 0.04);
+    ctx.scale(scale * bloom, scale * bloom);
+
+    // Cahaya lembut di belakang bunga lily
+    const glow = ctx.createRadialGradient(0, -8, 4, 0, -8, 44);
+    glow.addColorStop(0, "rgba(255, 255, 255, 0.85)");
+    glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, -8, 44, 0, Math.PI * 2);
     ctx.fill();
 
-    lilies.forEach((lily) => {
-      const swayX = Math.sin(t + lily.phase) * 12;
-      const topX = lily.x + swayX;
-      const topY = lily.baseY - lily.stemH;
+    // 3 Kelopak belakang + 3 kelopak depan khas bunga Lily
+    const petals = [
+      { ang: -0.95, len: 38, wid: 13, back: true },
+      { ang: 0.95, len: 38, wid: 13, back: true },
+      { ang: 0.0, len: 40, wid: 14, back: true },
+      { ang: -0.52, len: 42, wid: 14, back: false },
+      { ang: 0.52, len: 42, wid: 14, back: false },
+      { ang: 0.0, len: 34, wid: 13, back: false, flipDown: true }
+    ];
 
-      // Batang melengkung
+    petals.forEach((p) => {
+      ctx.save();
+      ctx.rotate(p.ang);
+      const dir = p.flipDown ? 0.55 : -1;
+      const tipY = dir * p.len;
+
+      const pGrad = ctx.createLinearGradient(0, 0, 0, tipY);
+      pGrad.addColorStop(0, lily.petalBase);
+      pGrad.addColorStop(0.42, lily.petalMain);
+      pGrad.addColorStop(1, lily.petalTip);
+
       ctx.beginPath();
-      ctx.moveTo(lily.x, lily.baseY);
-      ctx.quadraticCurveTo(lily.x + swayX * 0.4, lily.baseY - lily.stemH * 0.5, topX, topY);
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-p.wid, tipY * 0.35, -p.wid * 0.85, tipY * 0.82, 0, tipY);
+      ctx.bezierCurveTo(p.wid * 0.85, tipY * 0.82, p.wid, tipY * 0.35, 0, 0);
+      ctx.fillStyle = pGrad;
+      ctx.fill();
+
+      ctx.strokeStyle = p.back ? "#68a361" : "#4a8243";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Garis tengah kelopak lily
+      ctx.beginPath();
+      ctx.moveTo(0, tipY * 0.15);
+      ctx.lineTo(0, tipY * 0.75);
+      ctx.strokeStyle = "rgba(104, 163, 97, 0.5)";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Putik & benang sari lily
+    for (let s = -2; s <= 2; s++) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(s * 5, -14, s * 8, -22);
+      ctx.strokeStyle = "#4a8243";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(s * 8, -23, 2.8, 1.6, 0.25, 0, Math.PI * 2);
+      ctx.fillStyle = "#e6a15c";
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  let spawnTimer = 0;
+
+  function animate(now) {
+    const t = (now - startTime) / 1000;
+    const baseY = canvas.height + 6;
+
+    // 1. Background pastel hijau sage menyesuaikan palet website
+    const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    bg.addColorStop(0, "#f5fbf3");
+    bg.addColorStop(0.65, "#e6f4e3");
+    bg.addColorStop(1, "#d2ebd0");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Kilau lembut di background
+    sparklesBg.forEach((st) => {
+      const a = 0.25 + 0.55 * Math.sin(t * 1.8 + st.phase);
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.1, a)})`;
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Gundukan rumput lembut di paling bawah
+    ctx.fillStyle = "#bfe0b8";
+    ctx.beginPath();
+    ctx.ellipse(canvas.width / 2, canvas.height + 4, 230, 26, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Rumput-rumput ramping tumbuh dari bawah
+    grasses.forEach((gr) => {
+      const gProg = easeOutCubic((t - gr.delay) / 1.1);
+      if (gProg <= 0) return;
+      const sway = Math.sin(t * 1.5 + gr.phase) * 7 * gProg;
+      const tipX = gr.baseX + (gr.curve + sway) * gProg;
+      const tipY = baseY - gr.h * gProg;
+
+      const gGrad = ctx.createLinearGradient(gr.baseX, baseY, tipX, tipY);
+      gGrad.addColorStop(0, "#3a6635");
+      gGrad.addColorStop(0.6, "#5da656");
+      gGrad.addColorStop(1, "#87c780");
+
+      ctx.beginPath();
+      ctx.moveTo(gr.baseX - gr.w, baseY);
+      ctx.quadraticCurveTo(gr.baseX + gr.curve * 0.35 * gProg, baseY - gr.h * 0.55 * gProg, tipX, tipY);
+      ctx.quadraticCurveTo(gr.baseX + gr.curve * 0.35 * gProg + gr.w * 0.6, baseY - gr.h * 0.55 * gProg, gr.baseX + gr.w, baseY);
+      ctx.closePath();
+      ctx.fillStyle = gGrad;
+      ctx.fill();
+    });
+
+    // 3. Tangkai & Daun Bunga Lily tumbuh dari bawah ke atas
+    lilies.forEach((lily) => {
+      const stemGrow = easeOutCubic((t - lily.delay) / 1.25);
+      if (stemGrow <= 0) return;
+
+      const sway = Math.sin(t * 1.3 + lily.phase) * 6 * stemGrow;
+      const p0 = { x: lily.baseX, y: baseY };
+      const p1 = { x: lily.ctrlX + sway * 0.4, y: lily.ctrlY };
+      const p2 = { x: lily.topX + sway, y: lily.topY };
+
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      const steps = 28;
+      const maxStep = Math.floor(steps * stemGrow);
+      let tipPt = p0;
+      for (let i = 1; i <= maxStep; i++) {
+        const u = i / steps;
+        tipPt = quadPoint(p0, p1, p2, u);
+        ctx.lineTo(tipPt.x, tipPt.y);
+      }
       ctx.strokeStyle = "#3a6635";
       ctx.lineWidth = 4;
       ctx.lineCap = "round";
       ctx.stroke();
 
-      // Daun lili panjang di kiri & kanan batang
-      [-1, 1].forEach((dir, idx) => {
-        const leafY = lily.baseY - lily.stemH * (0.35 + idx * 0.16);
-        const leafX = lily.x + swayX * (0.35 + idx * 0.16);
-        ctx.save();
-        ctx.translate(leafX, leafY);
-        ctx.rotate(dir * (0.55 + Math.sin(t + lily.phase) * 0.06));
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(dir * 26, -18, dir * 52, -4);
-        ctx.quadraticCurveTo(dir * 26, 8, 0, 0);
-        ctx.fillStyle = "#5da656";
-        ctx.fill();
-        ctx.strokeStyle = "#3a6635";
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-        ctx.restore();
+      // Daun-daun mekar saat batang melewati posisi daun
+      lily.leaves.forEach((lf) => {
+        if (stemGrow >= lf.t) {
+          const leafPos = quadPoint(p0, p1, p2, lf.t);
+          const leafGrow = easeOutBack((stemGrow - lf.t) / (1 - lf.t + 0.15));
+          const leafSway = Math.sin(t * 1.6 + lily.phase + lf.t * 4) * 0.06;
+          drawLeaf(leafPos.x, leafPos.y, lf.len, lf.angle, leafGrow, leafSway);
+        }
       });
 
-      const openFactor = 0.94 + Math.sin(t * 1.4 + lily.phase) * 0.05 + bloomBoost * 0.14;
-      drawLilyFlower(topX, topY, lily.scale, openFactor, lily.tint);
+      // Bunga Lily mekar setelah batang mencapai puncak
+      if (stemGrow > 0.78) {
+        const bloomProg = easeOutBack((stemGrow - 0.78) / 0.22);
+        drawLilyHead(tipPt.x, tipPt.y, lily.scale, lily.tilt, bloomProg, lily, t);
+      }
     });
 
-    // Sparkles saat di-tap
-    for (let i = sparkles.length - 1; i >= 0; i--) {
-      const sp = sparkles[i];
-      sp.x += sp.vx;
-      sp.y += sp.vy;
-      sp.life -= 0.022;
-      if (sp.life <= 0) {
-        sparkles.splice(i, 1);
+    // 4. Gelembung lingkaran love & hati melayang bernuansa hijau daun
+    if (t > 1.1) {
+      spawnTimer++;
+      if (spawnTimer % 42 === 0 && heartBubbles.length < 14) {
+        spawnHeartBubble(null, 150 + Math.random() * 140, Math.random() > 0.28);
+      }
+    }
+
+    for (let i = heartBubbles.length - 1; i >= 0; i--) {
+      const hb = heartBubbles[i];
+      hb.life += 0.016;
+      hb.y += hb.vy;
+      hb.x += hb.vx + Math.sin(t * 1.6 + hb.wobble) * 0.25;
+
+      if (hb.life >= hb.maxLife || hb.y < -30) {
+        heartBubbles.splice(i, 1);
         continue;
       }
-      ctx.globalAlpha = sp.life;
-      ctx.fillStyle = "#4a8243";
-      ctx.font = "16px Fredoka, sans-serif";
-      ctx.fillText(sp.char, sp.x, sp.y);
-      ctx.globalAlpha = 1;
+
+      const fadeIn = Math.min(1, hb.life / 0.5);
+      const fadeOut = Math.min(1, (hb.maxLife - hb.life) / 0.8);
+      const alpha = fadeIn * fadeOut * 0.88;
+      const popScale = hb.scale * (0.7 + 0.3 * fadeIn);
+
+      if (hb.hasRing) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(hb.x, hb.y, 20 * popScale, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(74, 130, 67, ${alpha * 0.75})`;
+        ctx.lineWidth = 2.2 * popScale;
+        ctx.stroke();
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.35})`;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawHeartShape(hb.x, hb.y - 6 * popScale, 0.72 * popScale, "#4a8243", alpha);
     }
 
     activeAnimationId = requestAnimationFrame(animate);
   }
-  animate();
+
+  activeAnimationId = requestAnimationFrame(animate);
 }
 
 // ==========================================
