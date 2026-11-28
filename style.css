@@ -1,594 +1,117 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fredoka:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
-
-:root {
-  --bg-leaf: #e3f2df;
-  --grid-line: rgba(88, 145, 81, 0.16);
-  --paper: #fcfef9;
-  --paper-soft: #f0f8ed;
-  --leaf: #4a8243;
-  --leaf-bright: #62a359;
-  --leaf-dark: #233b27;
-  --leaf-pastel: #cbe3c5;
-  --muted: #5d7860;
-  --border: #3a6635;
-  --shadow-retro: 6px 6px 0px rgba(42, 79, 38, 0.24);
-}
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
+/* ==========================================
+   OVERRIDE TEMA: CLEAN PASTEL GREEN (MINIMALIS)
+   ========================================== */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap');
 
 body {
-  min-height: 100vh;
-  color: var(--leaf-dark);
-  font-family: 'DM Sans', sans-serif;
-  background-color: var(--bg-leaf);
+  /* Gradasi hijau sage lembut + bintik-bintik putih kecil */
+  background-color: #d4e8d1;
   background-image:
-    linear-gradient(90deg, var(--grid-line) 50%, transparent 50%),
-    linear-gradient(var(--grid-line) 50%, transparent 50%);
-  background-size: 36px 36px;
-  overflow-x: hidden;
+    radial-gradient(rgba(255, 255, 255, 0.8) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1px),
+    linear-gradient(180deg, #9ec999 0%, #c6e2c2 48%, #ebf5e9 100%);
+  background-size: 64px 64px, 42px 42px, 100% 100%;
+  background-position: 0 0, 21px 21px, 0 0;
+  color: #263d29;
 }
 
-button { font: inherit; cursor: pointer; }
-
-/* TRANSISI FADE IN / FADE OUT ANTARHALAMAN */
-.screen {
-  min-height: 100vh;
-  padding: 26px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.35s ease, transform 0.35s ease;
-}
-
-.screen.active-screen {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.screen.fade-out {
-  opacity: 0;
-  transform: translateY(-8px);
-}
-
-.hidden { display: none !important; }
-
-.fade-panel {
-  animation: softFadeIn 0.35s ease;
-}
-
-@keyframes softFadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* BINGKAI JENDELA RETRO */
-.window-card, .site-header {
-  width: min(100%, 680px);
-  background: var(--paper);
-  border: 2.5px solid var(--border);
-  border-radius: 22px;
-  box-shadow: var(--shadow-retro), 0 16px 36px rgba(35, 59, 39, 0.1);
+/* Kartu utama bersih tanpa border retro & tanpa header bar tulisan */
+.window-card {
+  background: #fbfdfb;
+  border: none;
+  border-radius: 26px;
+  box-shadow: 0 18px 45px rgba(46, 92, 51, 0.14);
   overflow: hidden;
 }
 
+/* Hilangkan bar atas (titik tiga & nama file .txt/.exe) biar bersih */
 .window-bar {
-  background: linear-gradient(90deg, #b5dcb0, #d6edd2);
-  border-bottom: 2px solid var(--border);
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 12px;
-  color: var(--leaf-dark);
+  display: none !important;
 }
 
-.dots { display: flex; gap: 6px; }
-.dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(35, 59, 39, 0.3);
-}
-.d1 { background: #8fd188; }
-.d2 { background: #cbe896; }
-.d3 { background: #5da656; }
-
-.card-body { padding: clamp(22px, 5vw, 40px); }
-.center { text-align: center; }
-
-.tiny-flower {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 66px;
-  height: 66px;
-  border-radius: 50%;
-  background: var(--paper-soft);
-  border: 2px dashed var(--leaf);
-  font-size: 34px;
-  color: var(--leaf);
-  margin-bottom: 12px;
-  animation: sway 3s ease-in-out infinite;
+.window-body {
+  padding: 42px 32px;
 }
 
+/* Tipografi bersih ala kartu "Proceed?" */
 .eyebrow {
-  display: inline-block;
-  background: #e0f1dd;
-  border: 1.5px solid rgba(58, 102, 53, 0.3);
-  padding: 4px 14px;
-  border-radius: 999px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
+  background: transparent;
+  border: none;
+  color: #6b876e;
+  letter-spacing: 0.18em;
   font-size: 11px;
-  font-weight: 700;
-  color: var(--leaf);
-  margin-bottom: 10px;
-}
-
-h1, h2 {
-  font-family: 'Playfair Display', Georgia, serif;
-  color: var(--leaf-dark);
-}
-
-h1 {
-  font-size: clamp(30px, 6vw, 48px);
-  line-height: 1.15;
-  margin-bottom: 14px;
-}
-
-h1 span { color: var(--leaf); font-style: italic; }
-
-.copy-text {
-  line-height: 1.75;
-  color: var(--muted);
-  font-size: 15px;
-  max-width: 470px;
-  margin: 0 auto;
-}
-
-.button-row {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-top: 26px;
-}
-
-.btn {
-  font-family: 'Fredoka', sans-serif;
-  font-size: 15px;
-  border: 2px solid var(--border);
-  border-radius: 999px;
-  padding: 12px 26px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.btn:hover { transform: translate(-2px, -2px); }
-.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border) !important; }
-
-.primary {
-  background: linear-gradient(135deg, var(--leaf-bright), var(--leaf));
-  color: #fff;
-  box-shadow: 4px 4px 0 var(--border);
-}
-
-.secondary {
-  background: #e9f5e6;
-  color: var(--leaf-dark);
-  box-shadow: 4px 4px 0 rgba(58, 102, 53, 0.35);
-}
-
-.small-note {
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 24px;
-}
-
-.sad-sticker {
-  font-size: 70px;
-  margin-bottom: 10px;
-  display: inline-block;
-  animation: sway 2.5s ease-in-out infinite;
-}
-
-/* HALAMAN UTAMA (5 KARTU FULL ICON SAMA BESAR) */
-#giftHome {
-  align-items: flex-start;
-  padding-top: 30px;
-}
-
-.home-wrap {
-  width: min(100%, 720px);
-  margin: 0 auto;
-}
-
-.site-header {
-  width: 100%;
-  margin-bottom: 22px;
-}
-
-.header-body {
-  padding: 26px 20px;
-  text-align: center;
-}
-
-.gift-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.gift-card {
-  display: flex;
-  flex-direction: column;
-  height: 175px;
-  background: var(--paper);
-  border: 2.5px solid var(--border);
-  border-radius: 20px;
-  box-shadow: var(--shadow-retro);
-  overflow: hidden;
-  transition: transform 0.2s ease, background-color 0.2s ease;
-}
-
-.gift-card:hover {
-  transform: translateY(-5px) scale(1.02);
-  background: #f3faf1;
-}
-
-.gift-card:active {
-  transform: scale(0.98);
-}
-
-.mini-bar {
-  width: 100%;
-  background: #d6edd2;
-  border-bottom: 2px solid var(--border);
-  padding: 7px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: var(--leaf);
-}
-
-.badge {
-  letter-spacing: 0.08em;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 11px;
-  background: var(--paper);
-  color: var(--leaf-dark);
-  border: 1.5px solid var(--border);
-  padding: 1px 9px;
-  border-radius: 999px;
-}
-
-.card-inner.icon-only {
-  flex: 1;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle, #f6fbf4 25%, #ebf6e8 100%);
-}
-
-.big-emoji {
-  font-size: clamp(50px, 11vw, 64px);
-  filter: drop-shadow(0 6px 10px rgba(35, 59, 39, 0.14));
-  transition: transform 0.25s ease;
-}
-
-.gift-card:hover .big-emoji {
-  transform: scale(1.14) rotate(-6deg);
-}
-
-footer {
-  text-align: center;
-  color: var(--leaf);
   font-weight: 600;
-  font-size: 12px;
-  padding: 28px 0 12px;
+  padding: 0;
+  margin-bottom: 10px;
 }
 
-/* FEATURE SCREEN */
-#featureScreen {
-  align-items: flex-start;
-  padding-top: 28px;
+h1, .feature-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: #263d29;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
-.back-button {
-  border: 2px solid var(--border);
-  background: #e2f2df;
-  color: var(--leaf-dark);
+.subtitle, .feature-subtitle {
+  color: #5f7a62;
+}
+
+/* Tombol Yes / Utama (Matcha / Forest Green) */
+.primary-button, .small-button:not(.alt) {
+  background: #48854e;
+  color: #ffffff;
+  border: none;
   border-radius: 999px;
-  padding: 8px 16px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 13px;
-  box-shadow: 3px 3px 0 var(--border);
-  margin-bottom: 20px;
+  box-shadow: 0 8px 20px rgba(72, 133, 78, 0.28);
 }
 
-.feature-title {
-  text-align: center;
-  font-size: clamp(26px, 5vw, 38px);
-  margin-bottom: 8px;
+.primary-button:hover, .small-button:not(.alt):hover {
+  background: #396e3e;
+  transform: translateY(-2px);
 }
 
-.feature-subtitle {
-  text-align: center;
-  color: var(--muted);
-  margin-bottom: 20px;
-  font-size: 14.5px;
+/* Tombol No / Sekunder (Outline halus) */
+.secondary-button, .small-button.alt, .back-button {
+  background: transparent;
+  color: #5f7a62;
+  border: 1.5px solid #c5dec4;
+  border-radius: 999px;
+  box-shadow: none;
 }
 
-/* 1. LOVE LETTER */
-.letter-paper {
-  background: #fffef7;
-  border: 2px dashed var(--leaf);
+.secondary-button:hover, .small-button.alt:hover, .back-button:hover {
+  background: #eef7ed;
+  color: #263d29;
+}
+
+/* Kotak Ikon Menu (tetap pakai border rapi seperti notif/badge) */
+.menu-item, .gift-card, [data-open] {
+  background: #f5fbf4;
+  border: 1.5px solid #c9e2c7;
   border-radius: 18px;
-  padding: 24px;
-  line-height: 1.9;
-  white-space: pre-line;
-  box-shadow: inset 0 0 0 6px #edf7ea;
+  color: #263d29;
+  box-shadow: 0 6px 16px rgba(72, 133, 78, 0.06);
 }
 
-/* 2. ANIMATED LILY GARDEN */
-.garden-box {
-  background: linear-gradient(180deg, #eff8ec 0%, #dcf0d7 100%);
-  border: 2px solid var(--border);
-  border-radius: 22px;
-  padding: 16px;
-  text-align: center;
+.menu-item:hover, .gift-card:hover, [data-open]:hover {
+  border-color: #48854e;
+  background: #eaf5e8;
+  transform: translateY(-2px);
 }
 
-#lilyCanvas {
-  width: 100%;
-  max-width: 440px;
-  height: 310px;
-  display: block;
-  margin: 0 auto;
-  border-radius: 16px;
-  background: radial-gradient(circle at 50% 25%, #ffffff 0%, #eaf6e7 75%, #d6ebd1 100%);
-  border: 1.5px solid rgba(58, 102, 53, 0.25);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-/* 3. ATTRACTIVE 100 REASONS */
-.progress-wrap {
-  width: 100%;
-  height: 10px;
-  background: #dfeedc;
-  border-radius: 999px;
-  border: 1.5px solid rgba(58, 102, 53, 0.3);
-  overflow: hidden;
-  margin-bottom: 16px;
+/* Kertas Love Letter & Card Reasons dibikin bersih tanpa kotak berlebihan */
+.letter-paper, .reason-card, .garden-box, .music-box, .game-area {
+  background: #f7fcf6;
+  border: 1px solid #d5e8d3;
+  border-radius: 20px;
+  box-shadow: none;
+  color: #263d29;
 }
 
 .progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--leaf-bright), var(--leaf));
-  border-radius: 999px;
-  transition: width 0.3s ease;
-}
-
-.reason-card {
-  position: relative;
-  background: linear-gradient(160deg, #f6fbf4, #e1f1dd);
-  border: 2.5px solid var(--border);
-  box-shadow: 5px 5px 0 rgba(58, 102, 53, 0.22);
-  padding: 30px 22px 26px;
-  border-radius: 22px;
-  text-align: center;
-  margin-bottom: 18px;
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
-
-.reason-card.switching {
-  opacity: 0.25;
-  transform: scale(0.97);
-}
-
-.reason-top-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
+  background: #48854e;
 }
 
 .reason-count {
-  background: var(--leaf);
-  color: #fff;
-  padding: 4px 13px;
-  border-radius: 999px;
-  font-family: 'Fredoka', sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-}
-
-.fav-btn {
-  background: #fff;
-  border: 1.5px solid var(--border);
-  border-radius: 999px;
-  padding: 4px 11px;
-  font-size: 13px;
-  color: var(--leaf-dark);
-  transition: transform 0.15s ease;
-}
-
-.fav-btn.loved {
-  background: #ffe3ec;
-  border-color: #d6457d;
-  color: #c92a67;
-  transform: scale(1.08);
-}
-
-.reason-text {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(20px, 4.3vw, 26px);
-  line-height: 1.55;
-  color: var(--leaf-dark);
-  min-height: 78px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.reason-controls {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.small-button {
-  font-family: 'Fredoka', sans-serif;
-  border: 2px solid var(--border);
-  border-radius: 999px;
-  background: var(--leaf);
-  color: #fff;
-  padding: 10px 18px;
-  box-shadow: 3px 3px 0 var(--border);
-  transition: transform 0.15s ease;
-}
-
-.small-button.alt {
-  background: #e6f4e3;
-  color: var(--leaf-dark);
-}
-
-.small-button:hover:not(:disabled) { transform: translate(-1px, -1px); }
-.small-button:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-
-/* 4. MUSIC PLAYER */
-.music-box {
-  text-align: center;
-  background: linear-gradient(180deg, #eff8ec, #e1f0dd);
-  border: 2px solid var(--border);
-  border-radius: 22px;
-  padding: 26px 18px;
-}
-
-.vinyl-disc {
-  width: 160px;
-  height: 160px;
-  margin: 0 auto 14px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #b5dcb0 18%, #222e24 20%, #18211a 46%, #2f4032 48%, #18211a 70%);
-  border: 4px solid #fff;
-  box-shadow: 0 10px 22px rgba(35, 59, 39, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.vinyl-disc.spinning { animation: spinDisc 5s linear infinite; }
-
-.album-art {
-  width: 70px;
-  height: 70px;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 3px solid #fff;
-  background: var(--leaf-pastel);
-}
-
-@keyframes spinDisc { 100% { transform: rotate(360deg); } }
-
-.music-box audio { width: 100%; margin-top: 16px; accent-color: var(--leaf); }
-
-/* 5. MINI GAMES (2 GAMES) */
-.game-tabs {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.tab-btn {
-  font-family: 'Fredoka', sans-serif;
-  font-size: 13px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 2px solid var(--border);
-  background: #eaf5e6;
-  color: var(--leaf-dark);
-}
-
-.tab-btn.active {
-  background: var(--leaf);
-  color: #fff;
-  box-shadow: 3px 3px 0 var(--border);
-}
-
-.game-area {
-  background: #eff8ec;
-  border: 2px solid var(--border);
-  border-radius: 20px;
-  padding: 18px;
-  text-align: center;
-}
-
-/* Game 1: Love Shooter Canvas */
-#shooterCanvas {
-  width: 100%;
-  max-width: 420px;
-  height: 330px;
-  display: block;
-  margin: 10px auto;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #f7fcf5 0%, #e1f1dd 100%);
-  border: 2px solid var(--border);
-  touch-action: none;
-  cursor: crosshair;
-}
-
-/* Game 2: Collect Charms */
-.heart-field {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin: 16px 0;
-}
-
-.heart {
-  border: 2px solid var(--border);
-  border-radius: 16px;
-  background: #fff;
-  color: var(--leaf);
-  padding: 16px 8px;
-  font-size: 26px;
-  box-shadow: 3px 3px 0 rgba(58, 102, 53, 0.25);
-  transition: transform 0.15s ease, background-color 0.2s ease;
-}
-
-.heart:hover:not(.found) { transform: scale(1.06); background: #e5f4e2; }
-.heart.found { background: #cbe3c5; color: var(--leaf-dark); box-shadow: none; }
-
-/* FLOATING LEAVES & HEARTS */
-.floating-hearts {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: -1;
-}
-
-.float-heart {
-  position: absolute;
-  bottom: -40px;
-  color: rgba(74, 130, 67, 0.35);
-  animation: floatUp linear forwards;
-}
-
-@keyframes floatUp { to { transform: translateY(-110vh) rotate(25deg); opacity: 0; } }
-@keyframes sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-
-@media (max-width: 420px) {
-  .gift-card { height: 155px; }
-  .heart-field { grid-template-columns: repeat(2, 1fr); }
+  color: #48854e;
 }
