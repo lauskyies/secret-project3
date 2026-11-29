@@ -292,10 +292,11 @@ function startSmoothDaisyLoveMeNot() {
   const { ctx, w, h } = setupHiDPICanvas(canvas, 350, 430);
 
   const flowerCX = w * 0.48;
-  const flowerCY = h * 0.47;
+  const flowerCY = h * 0.45;
   const stemBaseX = flowerCX;
   const stemBaseY = h * 0.86;
   const TOTAL_PETALS = 9;
+  const CENTER_RADIUS = 11.5; // Biji kuning kecil khas daisy
 
   let petals = [];
   let fallingPetals = [];
@@ -318,8 +319,8 @@ function startSmoothDaisyLoveMeNot() {
       petals.push({
         index: i,
         angle,
-        length: 48,
-        width: 19
+        length: 52,  // Kelopak lebih panjang & proporsional dari biji kecil
+        width: 14.5  // Lebih ramping elegan khas daisy
       });
     }
   }
@@ -372,16 +373,18 @@ function startSmoothDaisyLoveMeNot() {
 
     const phrase = pluckedCount % 2 === 1 ? "Love me" : "Love me not";
 
-    const tipX = flowerCX + Math.cos(removed.angle) * (removed.length * 0.78);
-    const tipY = flowerCY + Math.sin(removed.angle) * (removed.length * 0.78);
+    const tipX = flowerCX + Math.cos(removed.angle) * (removed.length * 0.82);
+    const tipY = flowerCY + Math.sin(removed.angle) * (removed.length * 0.82);
 
     fallingPetals.push({
-      x: flowerCX + Math.cos(removed.angle) * 22,
-      y: flowerCY + Math.sin(removed.angle) * 22,
+      x: flowerCX + Math.cos(removed.angle) * (CENTER_RADIUS + 8),
+      y: flowerCY + Math.sin(removed.angle) * (CENTER_RADIUS + 8),
       vx: Math.cos(removed.angle) * 2.1 + (Math.random() - 0.5) * 0.7,
       vy: Math.sin(removed.angle) * 1.4 - 1.1,
       rot: removed.angle + Math.PI / 2,
       vRot: (Math.random() - 0.5) * 0.1,
+      length: removed.length * 0.9,
+      width: removed.width * 0.92,
       alpha: 1
     });
 
@@ -452,7 +455,7 @@ function startSmoothDaisyLoveMeNot() {
     }
 
     const orbX = w * 0.78;
-    const orbY = h * 0.18;
+    const orbY = h * 0.17;
     const orbR = theme.celestial === "moon" ? 19 : 21;
 
     const halo = ctx.createRadialGradient(orbX, orbY, orbR * 0.4, orbX, orbY, orbR * 2.6);
@@ -508,95 +511,159 @@ function startSmoothDaisyLoveMeNot() {
   }
 
   function drawSmoothStemAndLeaves(t) {
-    const sway = Math.sin(t * 1.35) * 2.5;
+    const sway = Math.sin(t * 1.35) * 2.2;
     const topX = flowerCX + sway;
-    const topY = flowerCY + 10;
+    const topY = flowerCY + 6;
 
     ctx.save();
-    ctx.strokeStyle = "#2d612b";
-    ctx.lineWidth = 7;
+    ctx.strokeStyle = "#2d664f";
+    ctx.lineWidth = 5.5;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(stemBaseX, stemBaseY);
-    ctx.quadraticCurveTo(flowerCX - 4, (stemBaseY + topY) * 0.52, topX, topY);
+    ctx.quadraticCurveTo(flowerCX - 5, (stemBaseY + topY) * 0.52, topX, topY);
     ctx.stroke();
 
-    const leafY = stemBaseY - (stemBaseY - topY) * 0.44;
+    // Daun kiri melengkung dengan urat daun halus ala ilustrasi daisy
+    const leafY = stemBaseY - (stemBaseY - topY) * 0.45;
     ctx.save();
     ctx.translate(flowerCX - 2, leafY);
-    ctx.rotate(-0.55 + Math.sin(t * 1.5) * 0.04);
-    const leafGradL = ctx.createLinearGradient(0, 0, -50, 12);
-    leafGradL.addColorStop(0, "#2f662d");
-    leafGradL.addColorStop(1, "#6ec259");
+    ctx.rotate(-0.52 + Math.sin(t * 1.5) * 0.035);
+    const leafGradL = ctx.createLinearGradient(0, 0, -52, 8);
+    leafGradL.addColorStop(0, "#317359");
+    leafGradL.addColorStop(1, "#69b892");
     ctx.fillStyle = leafGradL;
-    ctx.strokeStyle = "#245222";
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = "#245440";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(-25, -15, -52, 4);
-    ctx.quadraticCurveTo(-25, 16, 0, 0);
+    ctx.quadraticCurveTo(-24, -14, -52, 2);
+    ctx.quadraticCurveTo(-24, 15, 0, 0);
     ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-4, 0);
+    ctx.lineTo(-42, 2);
     ctx.stroke();
     ctx.restore();
 
+    // Daun kanan melengkung dengan urat daun halus
     ctx.save();
-    ctx.translate(flowerCX + 2, leafY - 8);
-    ctx.rotate(0.55 - Math.sin(t * 1.5 + 1) * 0.04);
-    const leafGradR = ctx.createLinearGradient(0, 0, 50, -12);
-    leafGradR.addColorStop(0, "#2f662d");
-    leafGradR.addColorStop(1, "#6ec259");
+    ctx.translate(flowerCX + 2, leafY - 12);
+    ctx.rotate(0.52 - Math.sin(t * 1.5 + 1) * 0.035);
+    const leafGradR = ctx.createLinearGradient(0, 0, 52, -8);
+    leafGradR.addColorStop(0, "#317359");
+    leafGradR.addColorStop(1, "#69b892");
     ctx.fillStyle = leafGradR;
-    ctx.strokeStyle = "#245222";
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = "#245440";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(25, -15, 52, -4);
-    ctx.quadraticCurveTo(25, 16, 0, 0);
+    ctx.quadraticCurveTo(24, -14, 52, -2);
+    ctx.quadraticCurveTo(24, 15, 0, 0);
     ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(4, 0);
+    ctx.lineTo(42, -2);
     ctx.stroke();
     ctx.restore();
 
     ctx.restore();
   }
 
-  function drawSmoothPetal(cx, cy, angle, len, wid, scale = 1, alpha = 1) {
+  function drawDaisyPetal(cx, cy, angle, len, wid, scale = 1, alpha = 1) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(angle);
     ctx.scale(scale, scale);
     ctx.globalAlpha = alpha;
 
-    // Bayangan lembut di bawah kelopak biar kontras di langit terang maupun gelap
-    ctx.shadowColor = "rgba(18, 32, 54, 0.25)";
-    ctx.shadowBlur = 5;
+    ctx.shadowColor = "rgba(22, 34, 54, 0.2)";
+    ctx.shadowBlur = 4;
     ctx.shadowOffsetY = 2;
 
-    const grad = ctx.createLinearGradient(0, 0, len, 0);
-    grad.addColorStop(0, "#dce6f2");
-    grad.addColorStop(0.32, "#ffffff");
-    grad.addColorStop(1, "#f5f9ff");
+    // Bentuk kelopak daisy: agak menyempit di pangkal, melebar manis, ujung membulat lembut
+    const startX = CENTER_RADIUS * 0.65;
+    const endX = startX + len;
+
+    const grad = ctx.createLinearGradient(startX, 0, endX, 0);
+    grad.addColorStop(0, "#e6eef8");
+    grad.addColorStop(0.28, "#ffffff");
+    grad.addColorStop(1, "#f7faff");
 
     ctx.fillStyle = grad;
-    ctx.strokeStyle = "#485b7a";
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = "#4b5568";
+    ctx.lineWidth = 1.5;
 
     ctx.beginPath();
-    ctx.moveTo(2, 0);
-    ctx.bezierCurveTo(len * 0.24, -wid * 0.68, len * 0.84, -wid * 0.56, len, 0);
-    ctx.bezierCurveTo(len * 0.84, wid * 0.56, len * 0.24, wid * 0.68, 2, 0);
+    ctx.moveTo(startX, -wid * 0.34);
+    ctx.bezierCurveTo(
+      startX + len * 0.28, -wid * 0.92,
+      startX + len * 0.85, -wid * 0.88,
+      endX, 0
+    );
+    ctx.bezierCurveTo(
+      startX + len * 0.85, wid * 0.88,
+      startX + len * 0.28, wid * 0.92,
+      startX, wid * 0.34
+    );
     ctx.closePath();
     ctx.fill();
 
     ctx.shadowColor = "transparent";
     ctx.stroke();
 
-    ctx.strokeStyle = "rgba(128, 149, 181, 0.4)";
-    ctx.lineWidth = 1.1;
+    // Garis-garis tekstur tipis alami di sepanjang kelopak
+    ctx.strokeStyle = "rgba(95, 110, 138, 0.32)";
+    ctx.lineWidth = 0.95;
     ctx.beginPath();
-    ctx.moveTo(6, 0);
-    ctx.lineTo(len * 0.78, 0);
+    ctx.moveTo(startX + 3, 0);
+    ctx.lineTo(startX + len * 0.78, 0);
+    ctx.moveTo(startX + 4, -wid * 0.16);
+    ctx.quadraticCurveTo(startX + len * 0.45, -wid * 0.36, startX + len * 0.7, -wid * 0.22);
+    ctx.moveTo(startX + 4, wid * 0.16);
+    ctx.quadraticCurveTo(startX + len * 0.45, wid * 0.36, startX + len * 0.7, wid * 0.22);
     ctx.stroke();
 
+    ctx.restore();
+  }
+
+  function drawDaisySeedCenter(cx, cy, r) {
+    ctx.save();
+    const grad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, 1, cx, cy, r);
+    grad.addColorStop(0, "#fff078");
+    grad.addColorStop(0.65, "#f7c61e");
+    grad.addColorStop(1, "#d9930b");
+
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = "#594a1f";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Bintik-bintik halus biji bunga daisy
+    ctx.fillStyle = "rgba(120, 78, 8, 0.45)";
+    const dots = [
+      [0, 0],
+      [0.42, 0], [-0.42, 0], [0, 0.42], [0, -0.42],
+      [0.3, 0.3], [-0.3, 0.3], [0.3, -0.3], [-0.3, -0.3],
+      [0.7, 0.18], [0.7, -0.18], [-0.7, 0.18], [-0.7, -0.18],
+      [0.18, 0.7], [-0.18, 0.7], [0.18, -0.7], [-0.18, -0.7]
+    ];
+    dots.forEach(([dx, dy]) => {
+      ctx.beginPath();
+      ctx.arc(cx + dx * r, cy + dy * r, 1.05, 0, Math.PI * 2);
+      ctx.fill();
+    });
     ctx.restore();
   }
 
@@ -608,10 +675,10 @@ function startSmoothDaisyLoveMeNot() {
     drawSmoothBackdrop(t, theme);
     drawSmoothStemAndLeaves(t);
 
-    const flowerScale = 1 + Math.sin(pulseAnim * Math.PI) * 0.055;
+    const flowerScale = 1 + Math.sin(pulseAnim * Math.PI) * 0.05;
 
     petals.forEach(p => {
-      drawSmoothPetal(flowerCX, flowerCY, p.angle, p.length, p.width, flowerScale, 1);
+      drawDaisyPetal(flowerCX, flowerCY, p.angle, p.length, p.width, flowerScale, 1);
     });
 
     for (let i = fallingPetals.length - 1; i >= 0; i--) {
@@ -625,21 +692,10 @@ function startSmoothDaisyLoveMeNot() {
         fallingPetals.splice(i, 1);
         continue;
       }
-      drawSmoothPetal(fp.x, fp.y, fp.rot, 40, 15, 0.95, Math.max(0, fp.alpha));
+      drawDaisyPetal(fp.x, fp.y, fp.rot, fp.length, fp.width, 0.92, Math.max(0, fp.alpha));
     }
 
-    const centerR = 17 * flowerScale;
-    const cGrad = ctx.createRadialGradient(flowerCX - 4, flowerCY - 4, 2, flowerCX, flowerCY, centerR);
-    cGrad.addColorStop(0, "#ffe478");
-    cGrad.addColorStop(0.68, "#f5ae22");
-    cGrad.addColorStop(1, "#bf7011");
-    ctx.fillStyle = cGrad;
-    ctx.strokeStyle = "#8c4d07";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(flowerCX, flowerCY, centerR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    drawDaisySeedCenter(flowerCX, flowerCY, CENTER_RADIUS * flowerScale);
 
     for (let i = floatingLabels.length - 1; i >= 0; i--) {
       const fl = floatingLabels[i];
@@ -860,7 +916,6 @@ function startWhiteLilyBouquetGrowth() {
       });
     }
 
-    // Buket kertas melengkung lembut + pita hijau
     if (wrapProg > 0) {
       ctx.save();
       ctx.translate(cx, bouquetTieY);
@@ -883,7 +938,6 @@ function startWhiteLilyBouquetGrowth() {
       ctx.fill();
       ctx.stroke();
 
-      // Pita hijau
       ctx.fillStyle = "#4d8746";
       ctx.strokeStyle = "#264d23";
       ctx.lineWidth = 1.6;
