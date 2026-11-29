@@ -123,16 +123,20 @@ function openFeature(feature) {
         <div class="letter-paper">${escapeHTML(letter)}</div>`;
     } else if (feature === "flowers") {
       featureContent.innerHTML = `
-        <p class="eyebrow" style="display:table; margin: 0 auto 8px;">a little garden made just for you</p>
-        <h1 class="feature-title">Blooming Lilies for You 🪷</h1>
-        <p class="feature-subtitle">Watch the lilies grow & bloom — tap layar buat munculin love!</p>
+        <p class="eyebrow" style="display:table; margin: 0 auto 8px;">loves me, loves me not</p>
+        <h1 class="feature-title">Daisy For You 🌼</h1>
+        <p class="feature-subtitle">Tap kelopaknya satu-satu buat nyabut — dijamin berakhir di “Love me” ♡</p>
         <div class="garden-box">
-          <canvas id="lilyCanvas" width="440" height="330"></canvas>
-          <div style="display:flex; gap:8px; justify-content:center; margin-top:10px;">
-            <button class="small-button alt" id="replayLilyBtn">🌱 Replay Grow</button>
+          <div id="petalStatusBanner" style="font-weight:700; font-size:15px; color:#233b27; background:#eef8ec; border:2px solid #3a6635; border-radius:999px; padding:6px 14px; display:inline-block; margin-bottom:8px;">
+            Tap kelopak bunganya! (Sisa: <span id="petalLeftCount">9</span>)
+          </div>
+          <canvas id="lilyCanvas" width="360" height="440" style="width:100%; max-width:360px; border-radius:16px; border:2px solid #233b27; display:block; margin:0 auto; cursor:pointer; touch-action:manipulation;"></canvas>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+            <button type="button" class="small-button" id="pluckPetalBtn">🌼 Cabut Kelopak</button>
+            <button type="button" class="small-button alt" id="replayLilyBtn">↻ Bunga Baru</button>
           </div>
         </div>`;
-      startLilyGarden();
+      startDaisyLoveMeNot();
     } else if (feature === "reasons") {
       reasonIndex = 0;
       renderReason(false);
@@ -167,406 +171,385 @@ function openFeature(feature) {
 }
 
 // ==========================================
-// ANIMASI BUNGA LILI TUMBUH MULUS & GELEMBUNG LOVE
+// PIXEL DAISY "LOVE ME / LOVE ME NOT" (SELALU ENDING "LOVE ME")
 // ==========================================
-function startLilyGarden() {
+function startDaisyLoveMeNot() {
   const canvas = document.getElementById("lilyCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
 
-  let startTime = performance.now();
+  const PX = 4;
+  const cols = Math.floor(canvas.width / PX);
+  const rows = Math.floor(canvas.height / PX);
 
-  const sparklesBg = Array.from({ length: 30 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * (canvas.height - 65),
-    r: 1 + Math.random() * 1.6,
-    phase: Math.random() * Math.PI * 2
+  const flowerCX = canvas.width * 0.47;
+  const flowerCY = canvas.height * 0.46;
+  const stemBaseX = flowerCX;
+  const stemBaseY = canvas.height * 0.84;
+
+  // Jumlah ganjil (9) agar cabutan pertama = "Love me" dan cabutan terakhir = "Love me"
+  const TOTAL_PETALS = 9;
+
+  let petals = [];
+  let fallingPetals = [];
+  let floatingLabels = [];
+  let pluckedCount = 0;
+  let finalMessage = "";
+  let pulseAnim = 0;
+
+  const stars = Array.from({ length: 42 }, (_, idx) => ({
+    gx: Math.floor(((idx * 37) % (cols - 4)) + 2),
+    gy: Math.floor(((idx * 53) % Math.floor(rows * 0.56)) + 2),
+    big: idx % 7 === 0,
+    phase: idx * 0.7
   }));
 
-  const grasses = [
-    { baseX: 112, h: 170, curve: -26, w: 4.5, delay: 0.05, phase: 0.2 },
-    { baseX: 96, h: 108, curve: -34, w: 3.5, delay: 0.12, phase: 0.8 },
-    { baseX: 128, h: 82, curve: -14, w: 3, delay: 0.18, phase: 1.4 },
-    { baseX: 155, h: 46, curve: -18, w: 2.8, delay: 0.22, phase: 0.5 },
-    { baseX: 185, h: 40, curve: -10, w: 2.5, delay: 0.25, phase: 1.1 },
-    { baseX: 255, h: 42, curve: 12, w: 2.5, delay: 0.25, phase: 1.7 },
-    { baseX: 282, h: 48, curve: 20, w: 2.8, delay: 0.22, phase: 2.1 },
-    { baseX: 328, h: 162, curve: 28, w: 4.5, delay: 0.08, phase: 1.0 },
-    { baseX: 344, h: 102, curve: 35, w: 3.5, delay: 0.15, phase: 1.9 },
-    { baseX: 312, h: 78, curve: 15, w: 3, delay: 0.2, phase: 2.5 }
-  ];
-
-  const lilies = [
-    {
-      baseX: 215, topX: 168, topY: 162,
-      ctrlX: 190, ctrlY: 245,
-      scale: 0.88, tilt: -0.22, delay: 0.25, phase: 0.4,
-      petalMain: "#ffffff", petalTip: "#f3faef", petalBase: "#cbe5c5",
-      leaves: [
-        { t: 0.35, dir: -1, len: 54, angle: -0.65 },
-        { t: 0.58, dir: -1, len: 46, angle: -0.55 },
-        { t: 0.48, dir: 1, len: 42, angle: 0.6 }
-      ]
-    },
-    {
-      baseX: 222, topX: 220, topY: 108,
-      ctrlX: 221, ctrlY: 215,
-      scale: 0.98, tilt: 0.0, delay: 0.12, phase: 1.2,
-      petalMain: "#ffffff", petalTip: "#f7fcf5", petalBase: "#bfe0b8",
-      leaves: [
-        { t: 0.32, dir: -1, len: 52, angle: -0.6 },
-        { t: 0.45, dir: 1, len: 54, angle: 0.62 },
-        { t: 0.66, dir: -1, len: 44, angle: -0.52 },
-        { t: 0.72, dir: 1, len: 44, angle: 0.52 }
-      ]
-    },
-    {
-      baseX: 225, topX: 226, topY: 166,
-      ctrlX: 225, ctrlY: 250,
-      scale: 0.92, tilt: 0.04, delay: 0.35, phase: 2.0,
-      petalMain: "#fffdf9", petalTip: "#f3faef", petalBase: "#cbe5c5",
-      leaves: [
-        { t: 0.30, dir: 1, len: 50, angle: 0.65 },
-        { t: 0.55, dir: -1, len: 45, angle: -0.58 }
-      ]
-    },
-    {
-      baseX: 230, topX: 276, topY: 158,
-      ctrlX: 254, ctrlY: 244,
-      scale: 0.88, tilt: 0.24, delay: 0.45, phase: 2.8,
-      petalMain: "#ffffff", petalTip: "#f3faef", petalBase: "#cbe5c5",
-      leaves: [
-        { t: 0.38, dir: 1, len: 54, angle: 0.65 },
-        { t: 0.60, dir: 1, len: 45, angle: 0.55 },
-        { t: 0.50, dir: -1, len: 42, angle: -0.6 }
-      ]
+  function createPetals() {
+    petals = [];
+    for (let i = 0; i < TOTAL_PETALS; i++) {
+      const angle = -Math.PI / 2 + (i * Math.PI * 2) / TOTAL_PETALS;
+      petals.push({
+        index: i,
+        angle,
+        length: 44,
+        width: 15
+      });
     }
-  ];
+  }
 
-  const heartBubbles = [];
+  function resetFlower() {
+    fallingPetals = [];
+    floatingLabels = [];
+    pluckedCount = 0;
+    finalMessage = "";
+    pulseAnim = 0;
+    createPetals();
+    updateStatusUI();
+  }
 
-  function spawnHeartBubble(x, y, hasRing = true, customScale = null) {
-    heartBubbles.push({
-      x: x ?? (55 + Math.random() * (canvas.width - 110)),
-      y: y ?? (120 + Math.random() * 165),
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: -(0.35 + Math.random() * 0.45),
-      scale: customScale ?? (0.55 + Math.random() * 0.6),
-      hasRing,
-      life: 0,
-      maxLife: 3.2 + Math.random() * 2.2,
-      wobble: Math.random() * Math.PI * 2
+  function updateStatusUI() {
+    const banner = document.getElementById("petalStatusBanner");
+    if (!banner) return;
+    if (petals.length > 0) {
+      banner.innerHTML = `Tap kelopak bunganya! (Sisa: <span id="petalLeftCount">${petals.length}</span>)`;
+    } else {
+      banner.innerHTML = `✨ Kelopak habis — jawabannya selalu: <b>Love me ♡</b>`;
+    }
+  }
+
+  function pluckNextPetal(specificIndex = null) {
+    if (petals.length === 0) return;
+
+    let idx = 0;
+    if (specificIndex !== null) {
+      const foundIdx = petals.findIndex(p => p.index === specificIndex);
+      if (foundIdx !== -1) idx = foundIdx;
+    }
+
+    const removed = petals.splice(idx, 1)[0];
+    pluckedCount++;
+
+    const phrase = pluckedCount % 2 === 1 ? "Love me" : "Love me not";
+
+    const tipX = flowerCX + Math.cos(removed.angle) * (removed.length * 0.75);
+    const tipY = flowerCY + Math.sin(removed.angle) * (removed.length * 0.75);
+
+    fallingPetals.push({
+      x: flowerCX + Math.cos(removed.angle) * 20,
+      y: flowerCY + Math.sin(removed.angle) * 20,
+      vx: Math.cos(removed.angle) * 2.2 + (Math.random() - 0.5) * 0.8,
+      vy: Math.sin(removed.angle) * 1.6 - 1.2,
+      rot: removed.angle + Math.PI / 2,
+      vRot: (Math.random() - 0.5) * 0.14,
+      alpha: 1
     });
+
+    floatingLabels.push({
+      x: Math.max(70, Math.min(canvas.width - 70, tipX)),
+      y: Math.max(46, Math.min(canvas.height - 60, tipY - 8)),
+      text: phrase,
+      isLoveMe: phrase === "Love me",
+      life: 1
+    });
+
+    pulseAnim = 1;
+
+    if (petals.length === 0) {
+      finalMessage = "Love me ♡";
+      for (let k = 0; k < 10; k++) {
+        setTimeout(makeFloatingHeart, k * 60);
+      }
+    }
+
+    updateStatusUI();
   }
-
-  function seedInitialBubbles() {
-    heartBubbles.length = 0;
-    spawnHeartBubble(132, 190, true, 1.05);
-    spawnHeartBubble(308, 172, true, 0.85);
-    spawnHeartBubble(392, 115, true, 1.12);
-    spawnHeartBubble(395, 240, true, 0.9);
-    spawnHeartBubble(285, 82, true, 0.55);
-    spawnHeartBubble(60, 150, false, 0.85);
-    spawnHeartBubble(382, 148, false, 0.75);
-  }
-
-  seedInitialBubbles();
-
-  document.getElementById("replayLilyBtn").onclick = () => {
-    startTime = performance.now();
-    seedInitialBubbles();
-  };
 
   canvas.addEventListener("pointerdown", (e) => {
     const rect = canvas.getBoundingClientRect();
     const cx = ((e.clientX - rect.left) / rect.width) * canvas.width;
     const cy = ((e.clientY - rect.top) / rect.height) * canvas.height;
-    spawnHeartBubble(cx, cy, true, 1.1);
-    for (let i = 0; i < 4; i++) {
-      spawnHeartBubble(
-        cx + (Math.random() - 0.5) * 45,
-        cy + (Math.random() - 0.5) * 35,
-        Math.random() > 0.5,
-        0.5 + Math.random() * 0.45
-      );
+
+    if (petals.length === 0) {
+      resetFlower();
+      return;
     }
+
+    let bestIdx = 0;
+    let bestDist = Infinity;
+
+    petals.forEach((p, i) => {
+      const px = flowerCX + Math.cos(p.angle) * (p.length * 0.62);
+      const py = flowerCY + Math.sin(p.angle) * (p.length * 0.62);
+      const d = Math.hypot(cx - px, cy - py);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    });
+
+    pluckNextPetal(petals[bestIdx].index);
   });
 
-  function easeOutQuart(x) {
-    const t = Math.min(1, Math.max(0, x));
-    return 1 - Math.pow(1 - t, 4);
-  }
+  const pluckBtn = document.getElementById("pluckPetalBtn");
+  const replayBtn = document.getElementById("replayLilyBtn");
+  if (pluckBtn) pluckBtn.onclick = () => pluckNextPetal();
+  if (replayBtn) replayBtn.onclick = () => resetFlower();
 
-  function easeOutSoftBack(x) {
-    const t = Math.min(1, Math.max(0, x));
-    const c1 = 1.15;
-    const c3 = c1 + 1;
-    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-  }
-
-  function quadPoint(p0, p1, p2, t) {
-    const inv = 1 - t;
-    return {
-      x: inv * inv * p0.x + 2 * inv * t * p1.x + t * t * p2.x,
-      y: inv * inv * p0.y + 2 * inv * t * p1.y + t * t * p2.y
-    };
-  }
-
-  function drawPartialQuadBezier(p0, p1, p2, u) {
-    if (u <= 0) return p0;
-    const q0 = { x: p0.x + (p1.x - p0.x) * u, y: p0.y + (p1.y - p0.y) * u };
-    const q1 = { x: p1.x + (p2.x - p1.x) * u, y: p1.y + (p2.y - p1.y) * u };
-    const tip = { x: q0.x + (q1.x - q0.x) * u, y: q0.y + (q1.y - q0.y) * u };
-
-    ctx.beginPath();
-    ctx.moveTo(p0.x, p0.y);
-    ctx.quadraticCurveTo(q0.x, q0.y, tip.x, tip.y);
-    ctx.stroke();
-
-    return tip;
-  }
-
-  function drawHeartShape(x, y, size, color, alpha) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(size, size);
-    ctx.globalAlpha = alpha;
+  function pxRect(x, y, w, h, color) {
     ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(0, 4);
-    ctx.bezierCurveTo(0, 1, -6, -4, -10, -4);
-    ctx.bezierCurveTo(-16, -4, -16, 4, -16, 4);
-    ctx.bezierCurveTo(-16, 10, -8, 15, 0, 21);
-    ctx.bezierCurveTo(8, 15, 16, 10, 16, 4);
-    ctx.bezierCurveTo(16, 4, 16, -4, 10, -4);
-    ctx.bezierCurveTo(6, -4, 0, 1, 0, 4);
-    ctx.fill();
-    ctx.restore();
+    ctx.fillRect(
+      Math.floor(x / PX) * PX,
+      Math.floor(y / PX) * PX,
+      Math.max(PX, Math.ceil(w / PX) * PX),
+      Math.max(PX, Math.ceil(h / PX) * PX)
+    );
   }
 
-  function drawLeaf(x, y, len, angle, grow, sway) {
-    if (grow <= 0.01) return;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle + sway);
-    ctx.scale(grow, grow);
-
-    const grad = ctx.createLinearGradient(0, 0, 0, -len);
-    grad.addColorStop(0, "#3a6635");
-    grad.addColorStop(0.55, "#5da656");
-    grad.addColorStop(1, "#82c47b");
-
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(-len * 0.28, -len * 0.48, 0, -len);
-    ctx.quadraticCurveTo(len * 0.28, -len * 0.48, 0, 0);
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.strokeStyle = "#3a6635";
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(0, -3);
-    ctx.lineTo(0, -len * 0.8);
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
-
-    ctx.restore();
-  }
-
-  function drawLilyHead(x, y, scale, tilt, bloom, lily, t) {
-    if (bloom <= 0.01) return;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(tilt + Math.sin(t * 1.4 + lily.phase) * 0.04);
-    ctx.scale(scale * bloom, scale * bloom);
-
-    const glow = ctx.createRadialGradient(0, -8, 4, 0, -8, 44);
-    glow.addColorStop(0, "rgba(255, 255, 255, 0.85)");
-    glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(0, -8, 44, 0, Math.PI * 2);
-    ctx.fill();
-
-    const petals = [
-      { ang: -0.95, len: 38, wid: 13, back: true },
-      { ang: 0.95, len: 38, wid: 13, back: true },
-      { ang: 0.0, len: 40, wid: 14, back: true },
-      { ang: -0.52, len: 42, wid: 14, back: false },
-      { ang: 0.52, len: 42, wid: 14, back: false },
-      { ang: 0.0, len: 34, wid: 13, back: false, flipDown: true }
+  function drawPixelBackdrop(t) {
+    const skyBands = [
+      { y0: 0, y1: 0.25, col: "#14214d" },
+      { y0: 0.25, y1: 0.50, col: "#1b2f6b" },
+      { y0: 0.50, y1: 0.72, col: "#254087" }
     ];
-
-    petals.forEach((p) => {
-      ctx.save();
-      ctx.rotate(p.ang);
-      const dir = p.flipDown ? 0.55 : -1;
-      const tipY = dir * p.len;
-
-      const pGrad = ctx.createLinearGradient(0, 0, 0, tipY);
-      pGrad.addColorStop(0, lily.petalBase);
-      pGrad.addColorStop(0.42, lily.petalMain);
-      pGrad.addColorStop(1, lily.petalTip);
-
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(-p.wid, tipY * 0.35, -p.wid * 0.85, tipY * 0.82, 0, tipY);
-      ctx.bezierCurveTo(p.wid * 0.85, tipY * 0.82, p.wid, tipY * 0.35, 0, 0);
-      ctx.fillStyle = pGrad;
-      ctx.fill();
-
-      ctx.strokeStyle = p.back ? "#68a361" : "#4a8243";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(0, tipY * 0.15);
-      ctx.lineTo(0, tipY * 0.75);
-      ctx.strokeStyle = "rgba(104, 163, 97, 0.5)";
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-      ctx.restore();
+    skyBands.forEach(b => {
+      pxRect(0, canvas.height * b.y0, canvas.width, canvas.height * (b.y1 - b.y0), b.col);
     });
 
-    for (let s = -2; s <= 2; s++) {
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(s * 5, -14, s * 8, -22);
-      ctx.strokeStyle = "#4a8243";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
+    stars.forEach(st => {
+      const twinkle = 0.45 + 0.55 * Math.sin(t * 2.2 + st.phase);
+      ctx.fillStyle = `rgba(235, 244, 255, ${twinkle.toFixed(2)})`;
+      const sx = st.gx * PX;
+      const sy = st.gy * PX;
+      ctx.fillRect(sx, sy, PX, PX);
+      if (st.big) {
+        ctx.fillRect(sx - PX, sy, PX, PX);
+        ctx.fillRect(sx + PX, sy, PX, PX);
+        ctx.fillRect(sx, sy - PX, PX, PX);
+        ctx.fillRect(sx, sy + PX, PX, PX);
+      }
+    });
 
-      ctx.beginPath();
-      ctx.ellipse(s * 8, -23, 2.8, 1.6, 0.25, 0, Math.PI * 2);
-      ctx.fillStyle = "#e6a15c";
-      ctx.fill();
+    const moonX = canvas.width * 0.76;
+    const moonY = canvas.height * 0.19;
+    ctx.fillStyle = "rgba(255, 247, 200, 0.14)";
+    for (let r = -7; r <= 7; r++) {
+      for (let c = -7; c <= 7; c++) {
+        if (r * r + c * c <= 49) {
+          ctx.fillRect(Math.floor(moonX / PX + c) * PX, Math.floor(moonY / PX + r) * PX, PX, PX);
+        }
+      }
+    }
+    for (let r = -4; r <= 4; r++) {
+      for (let c = -4; c <= 4; c++) {
+        if (r * r + c * c <= 17) {
+          const isShade = c > 1 && r > 1;
+          ctx.fillStyle = isShade ? "#e8dc9c" : "#fff7cc";
+          ctx.fillRect(Math.floor(moonX / PX + c) * PX, Math.floor(moonY / PX + r) * PX, PX, PX);
+        }
+      }
+    }
+
+    for (let gx = 0; gx < cols; gx++) {
+      const hillH = Math.round(14 + Math.sin(gx * 0.12) * 5 + Math.cos(gx * 0.05) * 3);
+      const startRow = rows - 18 - hillH;
+      pxRect(gx * PX, startRow * PX, PX, hillH * PX, "#243466");
+    }
+
+    const groundTopRow = rows - 18;
+    pxRect(0, groundTopRow * PX, canvas.width, 18 * PX, "#3b7a37");
+    pxRect(0, groundTopRow * PX, canvas.width, 3 * PX, "#5ca64b");
+
+    for (let gx = 1; gx < cols - 1; gx += 2) {
+      const bladeH = ((gx * 3) % 3) + 1;
+      const sway = Math.round(Math.sin(t * 2 + gx) * 0.6);
+      pxRect((gx + sway) * PX, (groundTopRow - bladeH) * PX, PX, bladeH * PX, "#69b854");
+    }
+  }
+
+  function drawStemAndLeaves(t) {
+    const swayPx = Math.sin(t * 1.4) * 2;
+    const topX = flowerCX + swayPx;
+    const topY = flowerCY + 12;
+
+    const steps = 28;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const x = stemBaseX * (1 - u) + topX * u + Math.sin(u * Math.PI) * 3;
+      const y = stemBaseY * (1 - u) + topY * u;
+      pxRect(x - PX, y, PX * 2, PX, i % 4 === 0 ? "#2f632b" : "#43873c");
+    }
+
+    const leafY = stemBaseY - (stemBaseY - topY) * 0.45;
+    for (let i = 0; i < 7; i++) {
+      const w = (7 - Math.abs(i - 3)) * PX;
+      pxRect(flowerCX - PX * 2 - i * PX, leafY + i * PX * 0.6, w, PX * 1.4, i < 3 ? "#5cb552" : "#3b7835");
+      pxRect(flowerCX + PX * 2 + i * PX, leafY - i * PX * 0.5, w, PX * 1.4, i < 3 ? "#67c25c" : "#3b7835");
+    }
+  }
+
+  function drawSinglePetalShape(cx, cy, angle, len, wid, scale = 1, alpha = 1) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+
+    const steps = 11;
+    for (let s = 1; s <= steps; s++) {
+      const u = s / steps;
+      const dist = u * len;
+      const profile = Math.sin(u * Math.PI);
+      const halfW = Math.max(PX * 0.6, profile * wid * 0.55);
+
+      ctx.fillStyle = "#4b5978";
+      ctx.fillRect(
+        Math.floor(dist / PX) * PX,
+        Math.floor((-halfW - PX * 0.45) / PX) * PX,
+        PX,
+        Math.ceil((halfW * 2 + PX * 0.9) / PX) * PX
+      );
+
+      ctx.fillStyle = u > 0.65 ? "#f4f8ff" : "#ffffff";
+      ctx.fillRect(
+        Math.floor(dist / PX) * PX,
+        Math.floor(-halfW / PX) * PX,
+        PX,
+        Math.max(PX, Math.ceil((halfW * 2) / PX) * PX)
+      );
     }
 
     ctx.restore();
   }
 
-  let spawnTimer = 0;
+  function render(now) {
+    const t = now / 1000;
+    pulseAnim = Math.max(0, pulseAnim - 0.04);
 
-  function animate(now) {
-    const t = (now - startTime) / 1000;
-    const baseY = canvas.height + 6;
+    drawPixelBackdrop(t);
+    drawStemAndLeaves(t);
 
-    const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    bg.addColorStop(0, "#f5fbf3");
-    bg.addColorStop(0.65, "#e6f4e3");
-    bg.addColorStop(1, "#d2ebd0");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const flowerScale = 1 + Math.sin(pulseAnim * Math.PI) * 0.05;
 
-    sparklesBg.forEach((st) => {
-      const a = 0.25 + 0.55 * Math.sin(t * 1.8 + st.phase);
-      ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.1, a)})`;
-      ctx.beginPath();
-      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-      ctx.fill();
+    petals.forEach(p => {
+      drawSinglePetalShape(
+        flowerCX,
+        flowerCY,
+        p.angle,
+        p.length,
+        p.width,
+        flowerScale,
+        1
+      );
     });
 
-    ctx.fillStyle = "#bfe0b8";
-    ctx.beginPath();
-    ctx.ellipse(canvas.width / 2, canvas.height + 4, 230, 26, 0, 0, Math.PI * 2);
-    ctx.fill();
+    for (let i = fallingPetals.length - 1; i >= 0; i--) {
+      const fp = fallingPetals[i];
+      fp.x += fp.vx;
+      fp.y += fp.vy;
+      fp.vy += 0.09;
+      fp.rot += fp.vRot;
+      fp.alpha -= 0.018;
 
-    grasses.forEach((gr) => {
-      const gProg = easeOutQuart((t - gr.delay) / 1.25);
-      if (gProg <= 0) return;
-      const sway = Math.sin(t * 1.5 + gr.phase) * 7 * gProg;
-      const tipX = gr.baseX + (gr.curve + sway) * gProg;
-      const tipY = baseY - gr.h * gProg;
-
-      const gGrad = ctx.createLinearGradient(gr.baseX, baseY, tipX, tipY);
-      gGrad.addColorStop(0, "#3a6635");
-      gGrad.addColorStop(0.6, "#5da656");
-      gGrad.addColorStop(1, "#87c780");
-
-      ctx.beginPath();
-      ctx.moveTo(gr.baseX - gr.w, baseY);
-      ctx.quadraticCurveTo(gr.baseX + gr.curve * 0.35 * gProg, baseY - gr.h * 0.55 * gProg, tipX, tipY);
-      ctx.quadraticCurveTo(gr.baseX + gr.curve * 0.35 * gProg + gr.w * 0.6, baseY - gr.h * 0.55 * gProg, gr.baseX + gr.w, baseY);
-      ctx.closePath();
-      ctx.fillStyle = gGrad;
-      ctx.fill();
-    });
-
-    lilies.forEach((lily) => {
-      const stemGrow = easeOutQuart((t - lily.delay) / 1.45);
-      if (stemGrow <= 0) return;
-
-      const sway = Math.sin(t * 1.3 + lily.phase) * 6 * stemGrow;
-      const p0 = { x: lily.baseX, y: baseY };
-      const p1 = { x: lily.ctrlX + sway * 0.4, y: lily.ctrlY };
-      const p2 = { x: lily.topX + sway, y: lily.topY };
-
-      ctx.strokeStyle = "#3a6635";
-      ctx.lineWidth = 4;
-      ctx.lineCap = "round";
-      const tipPt = drawPartialQuadBezier(p0, p1, p2, stemGrow);
-
-      lily.leaves.forEach((lf) => {
-        if (stemGrow >= lf.t) {
-          const leafPos = quadPoint(p0, p1, p2, lf.t);
-          const leafGrow = easeOutSoftBack((stemGrow - lf.t) / (1 - lf.t + 0.18));
-          const leafSway = Math.sin(t * 1.6 + lily.phase + lf.t * 4) * 0.06;
-          drawLeaf(leafPos.x, leafPos.y, lf.len, lf.angle, leafGrow, leafSway);
-        }
-      });
-
-      if (stemGrow > 0.65) {
-        const bloomProg = easeOutSoftBack((stemGrow - 0.65) / 0.35);
-        drawLilyHead(tipPt.x, tipPt.y, lily.scale, lily.tilt, bloomProg, lily, t);
+      if (fp.alpha <= 0) {
+        fallingPetals.splice(i, 1);
+        continue;
       }
-    });
+      drawSinglePetalShape(fp.x, fp.y, fp.rot, 36, 13, 0.95, Math.max(0, fp.alpha));
+    }
 
-    if (t > 1.0) {
-      spawnTimer++;
-      if (spawnTimer % 42 === 0 && heartBubbles.length < 14) {
-        spawnHeartBubble(null, 150 + Math.random() * 140, Math.random() > 0.28);
+    const centerR = 15;
+    for (let dy = -centerR; dy <= centerR; dy += PX) {
+      for (let dx = -centerR; dx <= centerR; dx += PX) {
+        const distSq = dx * dx + dy * dy;
+        if (distSq <= centerR * centerR) {
+          const isBorder = distSq >= (centerR - PX * 1.2) * (centerR - PX * 1.2);
+          const isShade = dx > 3 && dy > 3;
+          ctx.fillStyle = isBorder ? "#b5651d" : (isShade ? "#e89b25" : "#ffd147");
+          ctx.fillRect(
+            Math.floor((flowerCX + dx) / PX) * PX,
+            Math.floor((flowerCY + dy) / PX) * PX,
+            PX,
+            PX
+          );
+        }
       }
     }
 
-    for (let i = heartBubbles.length - 1; i >= 0; i--) {
-      const hb = heartBubbles[i];
-      hb.life += 0.016;
-      hb.y += hb.vy;
-      hb.x += hb.vx + Math.sin(t * 1.6 + hb.wobble) * 0.25;
-
-      if (hb.life >= hb.maxLife || hb.y < -30) {
-        heartBubbles.splice(i, 1);
+    for (let i = floatingLabels.length - 1; i >= 0; i--) {
+      const fl = floatingLabels[i];
+      fl.y -= 0.75;
+      fl.life -= 0.015;
+      if (fl.life <= 0) {
+        floatingLabels.splice(i, 1);
         continue;
       }
 
-      const fadeIn = Math.min(1, hb.life / 0.5);
-      const fadeOut = Math.min(1, (hb.maxLife - hb.life) / 0.8);
-      const alpha = fadeIn * fadeOut * 0.88;
-      const popScale = hb.scale * (0.7 + 0.3 * fadeIn);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, fl.life * 1.2);
+      ctx.font = "bold 16px 'Fredoka', sans-serif";
+      ctx.textAlign = "center";
 
-      if (hb.hasRing) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(hb.x, hb.y, 20 * popScale, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(74, 130, 67, ${alpha * 0.75})`;
-        ctx.lineWidth = 2.2 * popScale;
-        ctx.stroke();
+      const textW = ctx.measureText(fl.text).width + 18;
+      ctx.fillStyle = fl.isLoveMe ? "#eef8ec" : "#fff3f3";
+      ctx.strokeStyle = fl.isLoveMe ? "#2d5229" : "#8c4a4a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(fl.x - textW / 2, fl.y - 16, textW, 24, 999);
+      ctx.fill();
+      ctx.stroke();
 
-        ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.35})`;
-        ctx.fill();
-        ctx.restore();
-      }
-
-      drawHeartShape(hb.x, hb.y - 6 * popScale, 0.72 * popScale, "#4a8243", alpha);
+      ctx.fillStyle = fl.isLoveMe ? "#233b27" : "#693232";
+      ctx.fillText(fl.text, fl.x, fl.y + 1);
+      ctx.restore();
     }
 
-    activeAnimationId = requestAnimationFrame(animate);
+    if (petals.length === 0 && finalMessage) {
+      ctx.save();
+      ctx.fillStyle = "rgba(20, 33, 77, 0.78)";
+      ctx.beginPath();
+      ctx.roundRect(26, 24, canvas.width - 52, 58, 14);
+      ctx.fill();
+      ctx.strokeStyle = "#9cc795";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 20px 'Playfair Display', serif";
+      ctx.textAlign = "center";
+      ctx.fillText(finalMessage, canvas.width / 2, 52);
+
+      ctx.fillStyle = "#d9f2d5";
+      ctx.font = "600 12px 'Fredoka', sans-serif";
+      ctx.fillText("Tap bunga atau “Bunga Baru” buat main lagi", canvas.width / 2, 71);
+      ctx.restore();
+    }
+
+    activeAnimationId = requestAnimationFrame(render);
   }
 
-  activeAnimationId = requestAnimationFrame(animate);
+  createPetals();
+  updateStatusUI();
+  activeAnimationId = requestAnimationFrame(render);
 }
 
 // ==========================================
@@ -585,16 +568,16 @@ function renderReason(animate = true) {
       <div class="reason-card" id="reasonCardBox">
         <div class="reason-top-row">
           <span class="reason-count">REASON ${String(reasonIndex + 1).padStart(2, "0")} / ${total}</span>
-          <button class="fav-btn ${isLoved ? "loved" : ""}" id="favReasonBtn">
+          <button type="button" class="fav-btn ${isLoved ? "loved" : ""}" id="favReasonBtn">
             ${isLoved ? "💖 Saved" : "♡ Save"}
           </button>
         </div>
         <p class="reason-text">“${escapeHTML(reasons[reasonIndex])}”</p>
       </div>
       <div class="reason-controls">
-        <button class="small-button alt" id="prevReason" ${reasonIndex === 0 ? "disabled" : ""}>← Prev</button>
-        <button class="small-button alt" id="randReason">🎲 Random</button>
-        <button class="small-button" id="nextReason">${reasonIndex === total - 1 ? "Start again ♡" : "Next →"}</button>
+        <button type="button" class="small-button alt" id="prevReason" ${reasonIndex === 0 ? "disabled" : ""}>← Prev</button>
+        <button type="button" class="small-button alt" id="randReason">🎲 Random</button>
+        <button type="button" class="small-button" id="nextReason">${reasonIndex === total - 1 ? "Start again ♡" : "Next →"}</button>
       </div>`;
 
     document.getElementById("favReasonBtn").addEventListener("click", () => {
@@ -669,7 +652,6 @@ function injectQuestStyles() {
       opacity: 0.45;
       cursor: not-allowed;
     }
-    /* Level 1 Overlay */
     .shooter-wrap {
       position: relative;
       display: inline-block;
@@ -702,7 +684,6 @@ function injectQuestStyles() {
       color: #dff0dc;
       margin-bottom: 14px;
     }
-    /* Level 2 Word Search */
     .ws-letter-box {
       background: #ffffff;
       border: 2px solid #9cc795;
@@ -762,7 +743,6 @@ function injectQuestStyles() {
       background: #68a361;
       color: #ffffff;
     }
-    /* Level 3 Retro Handheld Maze */
     .handheld-body {
       background: linear-gradient(160deg, #c2e0bc 0%, #9ec898 100%);
       border: 3px solid #2d5229;
@@ -916,7 +896,6 @@ function injectQuestStyles() {
       transform: translateY(2px);
       box-shadow: 0 1px 0 #2d5229;
     }
-    /* Final Award Certificate */
     .award-card {
       background: linear-gradient(180deg, #ffffff 0%, #eef8ec 100%);
       border: 3px solid #3a6635;
@@ -1236,7 +1215,6 @@ const WORD_SEARCH_SETS = [
       <span class="ws-bold" data-word="SMILE">SMILE</span>. I feel so <span class="ws-bold" data-word="LUCKY">LUCKY</span>
       to call you mine, <span class="ws-bold" data-word="ALWAYS">ALWAYS</span>. ♡
     `,
-    // SPECIAL (r0 c0..6), LUCKY (r1 c1..5), COMFORT (r2 c0..6), ALWAYS (r3 c1..6), SMILE (c0 r3..7), MEMORY (c7 r0..5)
     grid: [
       ["S", "P", "E", "C", "I", "A", "L", "M"],
       ["X", "L", "U", "C", "K", "Y", "Z", "E"],
@@ -1257,7 +1235,6 @@ const WORD_SEARCH_SETS = [
       <span class="ws-bold" data-word="HEART">HEART</span> feels <span class="ws-bold" data-word="CLOSER">CLOSER</span>
       to you, today and <span class="ws-bold" data-word="FOREVER">FOREVER</span>. ♡
     `,
-    // FOREVER (r0 c0..6), WARMTH (r1 c1..6), REASON (r2 c1..6), CLOSER (c0 r1..6), HEART (c7 r0..4), CHOSE (r5 c1..5)
     grid: [
       ["F", "O", "R", "E", "V", "E", "R", "H"],
       ["C", "W", "A", "R", "M", "T", "H", "E"],
@@ -1278,7 +1255,6 @@ const WORD_SEARCH_SETS = [
       <span class="ws-bold" data-word="PROUD">PROUD</span> of. I <span class="ws-bold" data-word="PROMISE">PROMISE</span>
       to keep choosing you until we finally share the same <span class="ws-bold" data-word="HOME">HOME</span>. ♡
     `,
-    // DISTANCE (r0 c0..7), PROMISE (r1 c0..6), LAUGH (r2 c1..5), PROUD (r3 c2..6), SAFE (c0 r2..5), HOME (c7 r1..4)
     grid: [
       ["D", "I", "S", "T", "A", "N", "C", "E"],
       ["P", "R", "O", "M", "I", "S", "E", "H"],
