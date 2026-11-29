@@ -180,64 +180,88 @@ function getSkyThemeByMinutes(mins) {
   // 05.21 - 05.30: matahari terbit
   if (m >= 321 && m <= 330) {
     return {
-      skyTop: "#443475", skyMid: "#c96678", skyBot: "#f7b074",
-      hillFar: "#68487a", grassTop: "#64ad54", grassBot: "#326b32",
-      celestial: "sun", orbColor: "#ffe082", orbGlow: "rgba(255, 194, 102, 0.35)", starAlpha: 0.15
+      skyTop: "#3c2f6b", skyMid: "#c76377", skyBot: "#f7b379",
+      mtnBack: "#7b658c", mtnMid: "#595578", mtnFront: "#3b5c49",
+      grassLight: "#69b556", grassDark: "#2f6630",
+      celestial: "sun", orbColor: "#ffe28a", orbGlow: "rgba(255, 196, 105, 0.36)",
+      cloudColor: "rgba(255, 224, 200, 0.78)", cloudShadow: "rgba(186, 114, 128, 0.32)",
+      starAlpha: 0.14, textColor: "#fff4eb", textStroke: "rgba(44, 28, 66, 0.65)"
     };
   }
   // 05.31 - 06.00: mulai pagi
   if (m >= 331 && m <= 360) {
     return {
-      skyTop: "#629ed4", skyMid: "#9ecceb", skyBot: "#fae0b1",
-      hillFar: "#6596b3", grassTop: "#6ebd5a", grassBot: "#377335",
-      celestial: "sun", orbColor: "#fff0b3", orbGlow: "rgba(255, 234, 160, 0.34)", starAlpha: 0.0
+      skyTop: "#5f9ad1", skyMid: "#9ecae8", skyBot: "#fae2b6",
+      mtnBack: "#8aa8c7", mtnMid: "#648da8", mtnFront: "#3e6e48",
+      grassLight: "#70bf5c", grassDark: "#346e34",
+      celestial: "sun", orbColor: "#fff1b8", orbGlow: "rgba(255, 235, 165, 0.35)",
+      cloudColor: "rgba(255, 250, 242, 0.86)", cloudShadow: "rgba(148, 178, 204, 0.28)",
+      starAlpha: 0.0, textColor: "#ffffff", textStroke: "rgba(42, 74, 105, 0.52)"
     };
   }
   // 06.00 - 11.59: pagi
   if (m >= 360 && m <= 719) {
     return {
-      skyTop: "#4790d1", skyMid: "#84c0ed", skyBot: "#d4eef9",
-      hillFar: "#5e95bd", grassTop: "#6ec05b", grassBot: "#357033",
-      celestial: "sun", orbColor: "#fff3b8", orbGlow: "rgba(255, 242, 180, 0.35)", starAlpha: 0.0
+      skyTop: "#448ed0", skyMid: "#82bfec", skyBot: "#d7effa",
+      mtnBack: "#83a9c9", mtnMid: "#5b89a8", mtnFront: "#3d6e47",
+      grassLight: "#72c25e", grassDark: "#336d33",
+      celestial: "sun", orbColor: "#fff4bd", orbGlow: "rgba(255, 243, 184, 0.35)",
+      cloudColor: "rgba(255, 255, 255, 0.9)", cloudShadow: "rgba(136, 174, 204, 0.26)",
+      starAlpha: 0.0, textColor: "#ffffff", textStroke: "rgba(33, 69, 104, 0.52)"
     };
   }
   // 12.00 - 17.20: siang & 17.00-17.20 mulai sedikit oren
   if (m >= 720 && m <= 1040) {
     const tLate = m <= 1020 ? 0 : Math.min(1, (m - 1020) / 20);
     return {
-      skyTop: lerpHex("#317cc0", "#586aa3", tLate),
-      skyMid: lerpHex("#72b5e6", "#d69672", tLate),
-      skyBot: lerpHex("#c9e7f5", "#f5b873", tLate),
-      hillFar: lerpHex("#5388b0", "#76627c", tLate),
-      grassTop: lerpHex("#68b856", "#64ad50", tLate),
-      grassBot: lerpHex("#30692e", "#2e632d", tLate),
+      skyTop: lerpHex("#2f79bd", "#5668a1", tLate),
+      skyMid: lerpHex("#70b4e5", "#d69571", tLate),
+      skyBot: lerpHex("#cce8f6", "#f5b873", tLate),
+      mtnBack: lerpHex("#7ba2c4", "#8d748c", tLate),
+      mtnMid: lerpHex("#5381a1", "#655d7a", tLate),
+      mtnFront: lerpHex("#386943", "#366141", tLate),
+      grassLight: lerpHex("#6bba58", "#65ad51", tLate),
+      grassDark: lerpHex("#2e662e", "#2b5e2c", tLate),
       celestial: "sun",
       orbColor: lerpHex("#fff5bf", "#ffcf75", tLate),
       orbGlow: tLate > 0 ? "rgba(255, 180, 96, 0.35)" : "rgba(255, 245, 190, 0.3)",
-      starAlpha: 0.0
+      cloudColor: tLate > 0.4 ? "rgba(255, 232, 206, 0.86)" : "rgba(255, 255, 255, 0.9)",
+      cloudShadow: "rgba(132, 164, 192, 0.26)",
+      starAlpha: 0.0,
+      textColor: "#ffffff",
+      textStroke: "rgba(32, 62, 92, 0.55)"
     };
   }
   // 17.21 - 17.59: sunset
   if (m >= 1041 && m <= 1079) {
     return {
-      skyTop: "#2b285e", skyMid: "#b54f63", skyBot: "#f0854a",
-      hillFar: "#583a69", grassTop: "#549147", grassBot: "#275428",
-      celestial: "sun", orbColor: "#ffad61", orbGlow: "rgba(255, 144, 76, 0.38)", starAlpha: 0.25
+      skyTop: "#282559", skyMid: "#b54e63", skyBot: "#f2894e",
+      mtnBack: "#785378", mtnMid: "#544163", mtnFront: "#2e4d3b",
+      grassLight: "#559148", grassDark: "#244f25",
+      celestial: "sun", orbColor: "#ffb063", orbGlow: "rgba(255, 144, 76, 0.38)",
+      cloudColor: "rgba(255, 198, 166, 0.78)", cloudShadow: "rgba(145, 76, 98, 0.34)",
+      starAlpha: 0.24, textColor: "#fff5ee", textStroke: "rgba(45, 25, 58, 0.65)"
     };
   }
   // 18.00 - 22.00: malem
   if (m >= 1080 && m <= 1320) {
     return {
-      skyTop: "#121f47", skyMid: "#1c326e", skyBot: "#28468a",
-      hillFar: "#243769", grassTop: "#437a3e", grassBot: "#224724",
-      celestial: "moon", orbColor: "#fff5c2", orbGlow: "rgba(255, 245, 194, 0.24)", starAlpha: 0.85
+      skyTop: "#111e45", skyMid: "#1b316b", skyBot: "#28468a",
+      mtnBack: "#32497d", mtnMid: "#223661", mtnFront: "#1c3b2e",
+      grassLight: "#437a3e", grassDark: "#1d4020",
+      celestial: "moon", orbColor: "#fff5c2", orbGlow: "rgba(255, 245, 194, 0.24)",
+      cloudColor: "rgba(140, 168, 218, 0.34)", cloudShadow: "rgba(42, 64, 112, 0.35)",
+      starAlpha: 0.85, textColor: "#ffd6e0", textStroke: "rgba(10, 18, 44, 0.72)"
     };
   }
   // 22.01 - 05.20: larut malem
   return {
     skyTop: "#080f26", skyMid: "#0f1a3d", skyBot: "#172757",
-    hillFar: "#141f42", grassTop: "#326132", grassBot: "#18331c",
-    celestial: "moon", orbColor: "#f2e8bc", orbGlow: "rgba(242, 232, 188, 0.2)", starAlpha: 1.0
+    mtnBack: "#1e2e5c", mtnMid: "#152247", mtnFront: "#142c24",
+    grassLight: "#336333", grassDark: "#142e18",
+    celestial: "moon", orbColor: "#f2e8bc", orbGlow: "rgba(242, 232, 188, 0.2)",
+    cloudColor: "rgba(96, 122, 174, 0.28)", cloudShadow: "rgba(22, 36, 72, 0.38)",
+    starAlpha: 1.0, textColor: "#ffd6e0", textStroke: "rgba(6, 12, 30, 0.78)"
   };
 }
 
@@ -265,7 +289,7 @@ function renderLoveMeFlowerPage() {
         </span>
       </div>
 
-      <canvas id="lilyCanvas" style="width:100%; max-width:350px; aspect-ratio:350/430; border-radius:18px; border:2px solid #233b27; display:block; margin:0 auto; cursor:pointer; touch-action:manipulation; box-shadow:0 8px 20px rgba(35,59,39,0.16);"></canvas>
+      <canvas id="lilyCanvas" style="width:100%; max-width:350px; aspect-ratio:350/440; border-radius:18px; border:2px solid #233b27; display:block; margin:0 auto; cursor:pointer; touch-action:manipulation; box-shadow:0 8px 22px rgba(35,59,39,0.16);"></canvas>
 
       <div id="rewardClaimNotice" class="hidden" style="margin-top:12px; background:linear-gradient(135deg, #eef8ec 0%, #d9efd4 100%); border:2px solid #3a6635; border-radius:16px; padding:14px; text-align:center;">
         <p style="font-weight:700; font-size:15px; color:#233b27; margin-bottom:10px;">
@@ -289,27 +313,42 @@ function renderLoveMeFlowerPage() {
 function startSmoothDaisyLoveMeNot() {
   const canvas = document.getElementById("lilyCanvas");
   if (!canvas) return;
-  const { ctx, w, h } = setupHiDPICanvas(canvas, 350, 430);
+  const { ctx, w, h } = setupHiDPICanvas(canvas, 350, 440);
 
   const flowerCX = w * 0.48;
-  const flowerCY = h * 0.45;
+  const flowerCY = h * 0.51;
   const stemBaseX = flowerCX;
-  const stemBaseY = h * 0.86;
+  const stemBaseY = h * 0.87;
   const TOTAL_PETALS = 9;
-  const CENTER_RADIUS = 11.5; // Biji kuning kecil khas daisy
+  const CENTER_RADIUS = 11.5;
 
   let petals = [];
   let fallingPetals = [];
-  let floatingLabels = [];
+  let floatingHearts = [];
+  let topPhrase = "";
   let pluckedCount = 0;
   let pulseAnim = 0;
   let finishedAllPetals = false;
 
-  const stars = Array.from({ length: 46 }, (_, i) => ({
-    x: ((i * 71) % (w - 24)) + 12,
-    y: ((i * 43) % (h * 0.56)) + 14,
-    r: i % 6 === 0 ? 2.0 : 1.2,
+  const stars = Array.from({ length: 48 }, (_, i) => ({
+    x: ((i * 73) % (w - 24)) + 12,
+    y: ((i * 41) % (h * 0.52)) + 14,
+    r: i % 6 === 0 ? 1.9 : 1.15,
     phase: i * 0.85
+  }));
+
+  // Awan lembut berlapis
+  const clouds = [
+    { x: 45,  y: 78,  scale: 0.78, speed: 6.5,  layer: 0 },
+    { x: 225, y: 106, scale: 0.62, speed: 4.5,  layer: 0 },
+    { x: 130, y: 64,  scale: 0.92, speed: 9.0,  layer: 1 }
+  ];
+
+  // Rumput alami (rumpun & helai tipis)
+  const grassTufts = Array.from({ length: 28 }, (_, i) => ({
+    x: 10 + ((i * 12.2) % (w - 20)),
+    hScale: 0.75 + ((i * 7) % 6) * 0.11,
+    phase: i * 0.7
   }));
 
   function createPetals() {
@@ -319,15 +358,31 @@ function startSmoothDaisyLoveMeNot() {
       petals.push({
         index: i,
         angle,
-        length: 52,  // Kelopak lebih panjang & proporsional dari biji kecil
-        width: 14.5  // Lebih ramping elegan khas daisy
+        length: 51,
+        width: 14.5
+      });
+    }
+  }
+
+  function spawnCelebrationHearts() {
+    for (let i = 0; i < 18; i++) {
+      floatingHearts.push({
+        x: flowerCX + (Math.random() - 0.5) * 76,
+        y: flowerCY - 12 + (Math.random() - 0.5) * 28,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: -(0.75 + Math.random() * 1.15),
+        size: 11 + Math.random() * 8,
+        alpha: 1,
+        phase: Math.random() * Math.PI * 2,
+        delay: i * 5
       });
     }
   }
 
   function resetFlower() {
     fallingPetals = [];
-    floatingLabels = [];
+    floatingHearts = [];
+    topPhrase = "";
     pluckedCount = 0;
     pulseAnim = 0;
     finishedAllPetals = false;
@@ -344,7 +399,7 @@ function startSmoothDaisyLoveMeNot() {
       if (petals.length > 0) {
         banner.innerHTML = `Tap kelopak bunganya! (Sisa: <span id="petalLeftCount">${petals.length}</span>)`;
       } else {
-        banner.innerHTML = `✨ Semua kelopak tercabut — <b>Love me ♡</b>`;
+        banner.innerHTML = `✨ Semua kelopak tercabut — <b>LOVES ME ♡</b>`;
       }
     }
 
@@ -371,35 +426,27 @@ function startSmoothDaisyLoveMeNot() {
     const removed = petals.splice(idx, 1)[0];
     pluckedCount++;
 
-    const phrase = pluckedCount % 2 === 1 ? "Love me" : "Love me not";
-
-    const tipX = flowerCX + Math.cos(removed.angle) * (removed.length * 0.82);
-    const tipY = flowerCY + Math.sin(removed.angle) * (removed.length * 0.82);
+    // Ganjil = "LOVES ME", Genap = "LOVES ME NOT" (9 kelopak -> berakhir di "LOVES ME")
+    topPhrase = pluckedCount % 2 === 1 ? "LOVES ME" : "LOVES ME NOT";
 
     fallingPetals.push({
-      x: flowerCX + Math.cos(removed.angle) * (CENTER_RADIUS + 8),
-      y: flowerCY + Math.sin(removed.angle) * (CENTER_RADIUS + 8),
-      vx: Math.cos(removed.angle) * 2.1 + (Math.random() - 0.5) * 0.7,
-      vy: Math.sin(removed.angle) * 1.4 - 1.1,
+      x: flowerCX + Math.cos(removed.angle) * (CENTER_RADIUS + 10),
+      y: flowerCY + Math.sin(removed.angle) * (CENTER_RADIUS + 10),
+      vx: Math.cos(removed.angle) * 1.35 + (Math.random() - 0.5) * 0.5,
+      vy: Math.sin(removed.angle) * 0.9 - 0.65,
       rot: removed.angle + Math.PI / 2,
-      vRot: (Math.random() - 0.5) * 0.1,
-      length: removed.length * 0.9,
-      width: removed.width * 0.92,
+      vRot: (Math.random() - 0.5) * 0.06,
+      driftPhase: Math.random() * Math.PI * 2,
+      length: removed.length * 0.88,
+      width: removed.width * 0.9,
       alpha: 1
-    });
-
-    floatingLabels.push({
-      x: Math.max(76, Math.min(w - 76, tipX)),
-      y: Math.max(46, Math.min(h - 70, tipY - 8)),
-      text: phrase,
-      isLoveMe: phrase === "Love me",
-      life: 1
     });
 
     pulseAnim = 1;
 
     if (petals.length === 0) {
       finishedAllPetals = true;
+      spawnCelebrationHearts();
       for (let k = 0; k < 12; k++) setTimeout(makeFloatingHeart, k * 55);
     }
 
@@ -436,7 +483,31 @@ function startSmoothDaisyLoveMeNot() {
     renderWhiteLilyBouquetReward();
   };
 
-  function drawSmoothBackdrop(t, theme) {
+  function drawSoftCloud(cx, cy, scale, theme) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = theme.cloudColor;
+    ctx.beginPath();
+    ctx.arc(-22, 4, 15, 0, Math.PI * 2);
+    ctx.arc(-6, -4, 20, 0, Math.PI * 2);
+    ctx.arc(14, -1, 16, 0, Math.PI * 2);
+    ctx.arc(28, 5, 12, 0, Math.PI * 2);
+    ctx.roundRect(-24, 2, 54, 16, 8);
+    ctx.fill();
+
+    // Bayangan bawah awan yang halus
+    ctx.fillStyle = theme.cloudShadow;
+    ctx.beginPath();
+    ctx.roundRect(-20, 11, 46, 7, 4);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawRealisticScenery(t, theme) {
+    // 1. Langit gradasi lembut
     const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.78);
     skyGrad.addColorStop(0, theme.skyTop);
     skyGrad.addColorStop(0.55, theme.skyMid);
@@ -444,6 +515,7 @@ function startSmoothDaisyLoveMeNot() {
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, w, h);
 
+    // 2. Bintang halus (malam / senja tipis)
     if (theme.starAlpha > 0.02) {
       stars.forEach(st => {
         const tw = 0.35 + 0.65 * Math.sin(t * 2.1 + st.phase);
@@ -454,19 +526,20 @@ function startSmoothDaisyLoveMeNot() {
       });
     }
 
-    const orbX = w * 0.78;
-    const orbY = h * 0.17;
-    const orbR = theme.celestial === "moon" ? 19 : 21;
+    // 3. Matahari atau Bulan
+    const orbX = w * 0.80;
+    const orbY = h * 0.19;
+    const orbR = theme.celestial === "moon" ? 17 : 19;
 
-    const halo = ctx.createRadialGradient(orbX, orbY, orbR * 0.4, orbX, orbY, orbR * 2.6);
+    const halo = ctx.createRadialGradient(orbX, orbY, orbR * 0.35, orbX, orbY, orbR * 2.7);
     halo.addColorStop(0, theme.orbGlow);
     halo.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(orbX, orbY, orbR * 2.6, 0, Math.PI * 2);
+    ctx.arc(orbX, orbY, orbR * 2.7, 0, Math.PI * 2);
     ctx.fill();
 
-    const orbGrad = ctx.createRadialGradient(orbX - 5, orbY - 5, 3, orbX, orbY, orbR);
+    const orbGrad = ctx.createRadialGradient(orbX - 4, orbY - 4, 2, orbX, orbY, orbR);
     orbGrad.addColorStop(0, "#ffffff");
     orbGrad.addColorStop(0.55, theme.orbColor);
     orbGrad.addColorStop(1, theme.celestial === "moon" ? "#e5d799" : "#ff9b54");
@@ -475,103 +548,125 @@ function startSmoothDaisyLoveMeNot() {
     ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = theme.hillFar;
+    // 4. Awan lapisan belakang
+    clouds.filter(c => c.layer === 0).forEach(c => {
+      const xPos = (((c.x + t * c.speed) % (w + 110)) + (w + 110)) % (w + 110) - 55;
+      drawSoftCloud(xPos, c.y, c.scale, theme);
+    });
+
+    // 5. Pegunungan jauh (puncak gunung landai berlapis, bukan batu lancip)
+    ctx.fillStyle = theme.mtnBack;
     ctx.beginPath();
     ctx.moveTo(0, h * 0.72);
-    ctx.quadraticCurveTo(w * 0.28, h * 0.62, w * 0.58, h * 0.70);
-    ctx.quadraticCurveTo(w * 0.82, h * 0.76, w, h * 0.66);
-    ctx.lineTo(w, h);
-    ctx.lineTo(0, h);
+    ctx.bezierCurveTo(w * 0.14, h * 0.61, w * 0.24, h * 0.63, w * 0.38, h * 0.68);
+    ctx.bezierCurveTo(w * 0.52, h * 0.60, w * 0.66, h * 0.62, w * 0.82, h * 0.69);
+    ctx.bezierCurveTo(w * 0.91, h * 0.65, w * 0.96, h * 0.67, w, h * 0.69);
+    ctx.lineTo(w, h * 0.8);
+    ctx.lineTo(0, h * 0.8);
     ctx.closePath();
     ctx.fill();
 
+    // 6. Bukit/pegunungan menengah dengan kabut tipis di kaki bukit
+    const mtnMidGrad = ctx.createLinearGradient(0, h * 0.64, 0, h * 0.78);
+    mtnMidGrad.addColorStop(0, theme.mtnMid);
+    mtnMidGrad.addColorStop(1, theme.skyBot);
+    ctx.fillStyle = mtnMidGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.74);
+    ctx.bezierCurveTo(w * 0.18, h * 0.68, w * 0.34, h * 0.72, w * 0.54, h * 0.67);
+    ctx.bezierCurveTo(w * 0.72, h * 0.64, w * 0.86, h * 0.71, w, h * 0.70);
+    ctx.lineTo(w, h * 0.8);
+    ctx.lineTo(0, h * 0.8);
+    ctx.closePath();
+    ctx.fill();
+
+    // 7. Awan lapisan depan
+    clouds.filter(c => c.layer === 1).forEach(c => {
+      const xPos = (((c.x + t * c.speed) % (w + 110)) + (w + 110)) % (w + 110) - 55;
+      drawSoftCloud(xPos, c.y, c.scale, theme);
+    });
+
+    // 8. Tanah & padang rumput halus
     const grassGrad = ctx.createLinearGradient(0, h * 0.75, 0, h);
-    grassGrad.addColorStop(0, theme.grassTop);
-    grassGrad.addColorStop(1, theme.grassBot);
+    grassGrad.addColorStop(0, theme.grassLight);
+    grassGrad.addColorStop(1, theme.grassDark);
     ctx.fillStyle = grassGrad;
     ctx.beginPath();
-    ctx.moveTo(0, h * 0.77);
-    ctx.quadraticCurveTo(w * 0.5, h * 0.74, w, h * 0.77);
+    ctx.moveTo(0, h * 0.765);
+    ctx.quadraticCurveTo(w * 0.5, h * 0.745, w, h * 0.765);
     ctx.lineTo(w, h);
     ctx.lineTo(0, h);
     ctx.closePath();
     ctx.fill();
 
-    ctx.strokeStyle = theme.grassTop;
-    ctx.lineWidth = 2;
+    // Helai-helai rumput alami bergoyang pelan
+    ctx.strokeStyle = theme.grassLight;
     ctx.lineCap = "round";
-    for (let x = 14; x < w - 10; x += 16) {
-      const sway = Math.sin(t * 1.7 + x * 0.08) * 3.5;
-      const baseGy = h * 0.77 + Math.sin((x / w) * Math.PI) * -4;
+    grassTufts.forEach(gt => {
+      const sway = Math.sin(t * 1.45 + gt.phase) * 2.8;
+      const baseY = h * 0.765 + Math.sin((gt.x / w) * Math.PI) * -3.5;
+      const tipH = 8 * gt.hScale;
+
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(x, baseGy + 4);
-      ctx.quadraticCurveTo(x + sway * 0.5, baseGy - 5, x + sway, baseGy - 11);
+      ctx.moveTo(gt.x, baseY + 2);
+      ctx.quadraticCurveTo(gt.x + sway * 0.4, baseY - tipH * 0.5, gt.x + sway, baseY - tipH);
       ctx.stroke();
-    }
+
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(gt.x + 4, baseY + 3);
+      ctx.quadraticCurveTo(gt.x + 4 + sway * 0.3, baseY - tipH * 0.4, gt.x + 5 + sway * 0.85, baseY - tipH * 0.78);
+      ctx.stroke();
+    });
   }
 
   function drawSmoothStemAndLeaves(t) {
-    const sway = Math.sin(t * 1.35) * 2.2;
+    const sway = Math.sin(t * 1.3) * 2.0;
     const topX = flowerCX + sway;
     const topY = flowerCY + 6;
 
     ctx.save();
-    ctx.strokeStyle = "#2d664f";
-    ctx.lineWidth = 5.5;
+    ctx.strokeStyle = "#2b634b";
+    ctx.lineWidth = 5.2;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(stemBaseX, stemBaseY);
     ctx.quadraticCurveTo(flowerCX - 5, (stemBaseY + topY) * 0.52, topX, topY);
     ctx.stroke();
 
-    // Daun kiri melengkung dengan urat daun halus ala ilustrasi daisy
-    const leafY = stemBaseY - (stemBaseY - topY) * 0.45;
+    const leafY = stemBaseY - (stemBaseY - topY) * 0.44;
     ctx.save();
     ctx.translate(flowerCX - 2, leafY);
-    ctx.rotate(-0.52 + Math.sin(t * 1.5) * 0.035);
-    const leafGradL = ctx.createLinearGradient(0, 0, -52, 8);
-    leafGradL.addColorStop(0, "#317359");
-    leafGradL.addColorStop(1, "#69b892");
+    ctx.rotate(-0.52 + Math.sin(t * 1.4) * 0.03);
+    const leafGradL = ctx.createLinearGradient(0, 0, -48, 8);
+    leafGradL.addColorStop(0, "#2f6e54");
+    leafGradL.addColorStop(1, "#67b58f");
     ctx.fillStyle = leafGradL;
-    ctx.strokeStyle = "#245440";
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = "#22523d";
+    ctx.lineWidth = 1.35;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(-24, -14, -52, 2);
-    ctx.quadraticCurveTo(-24, 15, 0, 0);
+    ctx.quadraticCurveTo(-23, -13, -48, 2);
+    ctx.quadraticCurveTo(-23, 14, 0, 0);
     ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(-4, 0);
-    ctx.lineTo(-42, 2);
     ctx.stroke();
     ctx.restore();
 
-    // Daun kanan melengkung dengan urat daun halus
     ctx.save();
     ctx.translate(flowerCX + 2, leafY - 12);
-    ctx.rotate(0.52 - Math.sin(t * 1.5 + 1) * 0.035);
-    const leafGradR = ctx.createLinearGradient(0, 0, 52, -8);
-    leafGradR.addColorStop(0, "#317359");
-    leafGradR.addColorStop(1, "#69b892");
+    ctx.rotate(0.52 - Math.sin(t * 1.4 + 1) * 0.03);
+    const leafGradR = ctx.createLinearGradient(0, 0, 48, -8);
+    leafGradR.addColorStop(0, "#2f6e54");
+    leafGradR.addColorStop(1, "#67b58f");
     ctx.fillStyle = leafGradR;
-    ctx.strokeStyle = "#245440";
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = "#22523d";
+    ctx.lineWidth = 1.35;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(24, -14, 52, -2);
-    ctx.quadraticCurveTo(24, 15, 0, 0);
+    ctx.quadraticCurveTo(23, -13, 48, -2);
+    ctx.quadraticCurveTo(23, 14, 0, 0);
     ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(4, 0);
-    ctx.lineTo(42, -2);
     ctx.stroke();
     ctx.restore();
 
@@ -589,7 +684,6 @@ function startSmoothDaisyLoveMeNot() {
     ctx.shadowBlur = 4;
     ctx.shadowOffsetY = 2;
 
-    // Bentuk kelopak daisy: agak menyempit di pangkal, melebar manis, ujung membulat lembut
     const startX = CENTER_RADIUS * 0.65;
     const endX = startX + len;
 
@@ -600,7 +694,7 @@ function startSmoothDaisyLoveMeNot() {
 
     ctx.fillStyle = grad;
     ctx.strokeStyle = "#4b5568";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.45;
 
     ctx.beginPath();
     ctx.moveTo(startX, -wid * 0.34);
@@ -620,16 +714,11 @@ function startSmoothDaisyLoveMeNot() {
     ctx.shadowColor = "transparent";
     ctx.stroke();
 
-    // Garis-garis tekstur tipis alami di sepanjang kelopak
-    ctx.strokeStyle = "rgba(95, 110, 138, 0.32)";
-    ctx.lineWidth = 0.95;
+    ctx.strokeStyle = "rgba(95, 110, 138, 0.3)";
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
     ctx.moveTo(startX + 3, 0);
     ctx.lineTo(startX + len * 0.78, 0);
-    ctx.moveTo(startX + 4, -wid * 0.16);
-    ctx.quadraticCurveTo(startX + len * 0.45, -wid * 0.36, startX + len * 0.7, -wid * 0.22);
-    ctx.moveTo(startX + 4, wid * 0.16);
-    ctx.quadraticCurveTo(startX + len * 0.45, wid * 0.36, startX + len * 0.7, wid * 0.22);
     ctx.stroke();
 
     ctx.restore();
@@ -644,26 +733,43 @@ function startSmoothDaisyLoveMeNot() {
 
     ctx.fillStyle = grad;
     ctx.strokeStyle = "#594a1f";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.45;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Bintik-bintik halus biji bunga daisy
     ctx.fillStyle = "rgba(120, 78, 8, 0.45)";
     const dots = [
-      [0, 0],
-      [0.42, 0], [-0.42, 0], [0, 0.42], [0, -0.42],
+      [0, 0], [0.42, 0], [-0.42, 0], [0, 0.42], [0, -0.42],
       [0.3, 0.3], [-0.3, 0.3], [0.3, -0.3], [-0.3, -0.3],
       [0.7, 0.18], [0.7, -0.18], [-0.7, 0.18], [-0.7, -0.18],
       [0.18, 0.7], [-0.18, 0.7], [0.18, -0.7], [-0.18, -0.7]
     ];
     dots.forEach(([dx, dy]) => {
       ctx.beginPath();
-      ctx.arc(cx + dx * r, cy + dy * r, 1.05, 0, Math.PI * 2);
+      ctx.arc(cx + dx * r, cy + dy * r, 1.0, 0, Math.PI * 2);
       ctx.fill();
     });
+    ctx.restore();
+  }
+
+  function drawMiniHeart(cx, cy, size, alpha) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.globalAlpha = Math.max(0, alpha);
+    ctx.fillStyle = "#ff6b8b";
+    ctx.strokeStyle = "#b53755";
+    ctx.lineWidth = 1.1;
+
+    const s = size * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.75);
+    ctx.bezierCurveTo(-s * 1.3, -s * 0.15, -s * 0.75, -s * 1.15, 0, -s * 0.35);
+    ctx.bezierCurveTo(s * 0.75, -s * 1.15, s * 1.3, -s * 0.15, 0, s * 0.75);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -672,7 +778,7 @@ function startSmoothDaisyLoveMeNot() {
     const theme = getSkyThemeByMinutes(getCurrentMinutesOfDay());
     pulseAnim = Math.max(0, pulseAnim - 0.045);
 
-    drawSmoothBackdrop(t, theme);
+    drawRealisticScenery(t, theme);
     drawSmoothStemAndLeaves(t);
 
     const flowerScale = 1 + Math.sin(pulseAnim * Math.PI) * 0.05;
@@ -681,45 +787,59 @@ function startSmoothDaisyLoveMeNot() {
       drawDaisyPetal(flowerCX, flowerCY, p.angle, p.length, p.width, flowerScale, 1);
     });
 
+    // Kelopak jatuh melayang pelan
     for (let i = fallingPetals.length - 1; i >= 0; i--) {
       const fp = fallingPetals[i];
-      fp.x += fp.vx;
+      fp.driftPhase += 0.055;
+      fp.x += fp.vx + Math.sin(fp.driftPhase) * 0.45;
       fp.y += fp.vy;
-      fp.vy += 0.085;
-      fp.rot += fp.vRot;
-      fp.alpha -= 0.016;
-      if (fp.alpha <= 0) {
+      fp.vy = Math.min(1.45, fp.vy + 0.032);
+      fp.rot += fp.vRot + Math.cos(fp.driftPhase) * 0.015;
+      fp.alpha -= 0.0085;
+      if (fp.alpha <= 0 || fp.y > h + 20) {
         fallingPetals.splice(i, 1);
         continue;
       }
-      drawDaisyPetal(fp.x, fp.y, fp.rot, fp.length, fp.width, 0.92, Math.max(0, fp.alpha));
+      drawDaisyPetal(fp.x, fp.y, fp.rot, fp.length, fp.width, 0.9, fp.alpha);
     }
 
     drawDaisySeedCenter(flowerCX, flowerCY, CENTER_RADIUS * flowerScale);
 
-    for (let i = floatingLabels.length - 1; i >= 0; i--) {
-      const fl = floatingLabels[i];
-      fl.y -= 0.72;
-      fl.life -= 0.015;
-      if (fl.life <= 0) {
-        floatingLabels.splice(i, 1);
+    // Hati-hati kecil naik saat semua kelopak tercabut
+    for (let i = floatingHearts.length - 1; i >= 0; i--) {
+      const fh = floatingHearts[i];
+      if (fh.delay > 0) {
+        fh.delay--;
         continue;
       }
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, fl.life * 1.25);
-      ctx.font = "bold 15.5px 'Fredoka', sans-serif";
-      ctx.textAlign = "center";
-      const textW = ctx.measureText(fl.text).width + 20;
-      ctx.fillStyle = fl.isLoveMe ? "#eef8ec" : "#fff2f2";
-      ctx.strokeStyle = fl.isLoveMe ? "#2d5229" : "#8f4949";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(fl.x - textW / 2, fl.y - 16, textW, 25, 999);
-      ctx.fill();
-      ctx.stroke();
+      fh.phase += 0.06;
+      fh.x += fh.vx + Math.sin(fh.phase) * 0.45;
+      fh.y += fh.vy;
+      fh.alpha -= 0.011;
+      if (fh.alpha <= 0) {
+        floatingHearts.splice(i, 1);
+        continue;
+      }
+      drawMiniHeart(fh.x, fh.y, fh.size, fh.alpha);
+    }
 
-      ctx.fillStyle = fl.isLoveMe ? "#233b27" : "#6b3131";
-      ctx.fillText(fl.text, fl.x, fl.y + 1.5);
+    // Teks besar "LOVES ME" / "LOVES ME NOT" di bagian atas
+    if (topPhrase) {
+      ctx.save();
+      ctx.font = "900 28px 'Fredoka', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const popScale = 1 + Math.sin(pulseAnim * Math.PI) * 0.08;
+      ctx.translate(w / 2, 42);
+      ctx.scale(popScale, popScale);
+
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = theme.textStroke;
+      ctx.strokeText(topPhrase, 0, 0);
+
+      ctx.fillStyle = theme.textColor;
+      ctx.fillText(topPhrase, 0, 0);
       ctx.restore();
     }
 
