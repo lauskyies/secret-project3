@@ -15,6 +15,7 @@ if (featureFileName) {
 let currentScreen = "welcome";
 let activeAnimationId = null;
 let activeGameTimer = null;
+let mazeKeyListener = null;
 
 function clearRunningTimers() {
   if (activeAnimationId) {
@@ -25,6 +26,10 @@ function clearRunningTimers() {
     clearInterval(activeGameTimer);
     activeGameTimer = null;
   }
+  if (mazeKeyListener) {
+    window.removeEventListener("keydown", mazeKeyListener);
+    mazeKeyListener = null;
+  }
 }
 
 // Transisi halus Fade Out -> Fade In
@@ -33,6 +38,7 @@ function showScreen(name) {
 
   const prev = screens[currentScreen];
   const next = screens[name];
+  if (!prev || !next) return;
 
   prev.classList.add("fade-out");
   setTimeout(() => {
@@ -90,7 +96,6 @@ const reasons = [
   "Selera musik dan hal-hal favorit kamu yang selalu bikin aku kangen.",
   "I love all the little memories we are building together.",
   "Because you are you, and I'm so lucky to call you my girlfriend."
-  // Tambahkan terus di bawah ini sampai 100 alasan!
 ];
 
 while (reasons.length < 100) {
@@ -106,6 +111,7 @@ function openFeature(feature) {
   showScreen("feature");
 
   setTimeout(() => {
+    if (!featureContent) return;
     featureContent.classList.remove("fade-panel");
     void featureContent.offsetWidth;
     featureContent.classList.add("fade-panel");
@@ -149,9 +155,11 @@ function openFeature(feature) {
 
       const player = document.getElementById("songPlayer");
       const disc = document.getElementById("vinylDisc");
-      player.addEventListener("play", () => disc.classList.add("spinning"));
-      player.addEventListener("pause", () => disc.classList.remove("spinning"));
-      player.addEventListener("ended", () => disc.classList.remove("spinning"));
+      if (player && disc) {
+        player.addEventListener("play", () => disc.classList.add("spinning"));
+        player.addEventListener("pause", () => disc.classList.remove("spinning"));
+        player.addEventListener("ended", () => disc.classList.remove("spinning"));
+      }
     } else if (feature === "game") {
       renderGameHub(unlockedStage > 3 ? 4 : unlockedStage);
     }
@@ -562,7 +570,7 @@ function startLilyGarden() {
 }
 
 // ==========================================
-// 100 REASONS YANG LEBIH ATRAKTIF
+// 100 REASONS
 // ==========================================
 function renderReason(animate = true) {
   const total = reasons.length;
@@ -646,6 +654,7 @@ function injectQuestStyles() {
       padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
+      cursor: pointer;
     }
     .quest-step.active {
       background: #68a361;
@@ -681,11 +690,10 @@ function injectQuestStyles() {
       padding: 18px;
       color: #ffffff;
       text-align: center;
-      animation: fadePanelIn 0.25s ease;
     }
     .shooter-overlay h3 {
       font-family: 'Playfair Display', serif;
-      font-size: 23px;
+      font-size: 22px;
       margin-bottom: 6px;
       color: #ffffff;
     }
@@ -721,9 +729,11 @@ function injectQuestStyles() {
     }
     .ws-grid {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
       gap: 4px;
       max-width: 330px;
+      width: 100%;
       margin: 0 auto;
       user-select: none;
       touch-action: none;
@@ -733,7 +743,7 @@ function injectQuestStyles() {
       border: 2px solid #3a6635;
     }
     .ws-cell {
-      aspect-ratio: 1;
+      aspect-ratio: 1 / 1;
       background: #ffffff;
       border-radius: 7px;
       display: flex;
@@ -754,78 +764,157 @@ function injectQuestStyles() {
     }
     /* Level 3 Retro Handheld Maze */
     .handheld-body {
-      background: #b7d7b2;
-      border: 3px solid #3a6635;
-      border-radius: 22px 22px 34px 22px;
+      background: linear-gradient(160deg, #c2e0bc 0%, #9ec898 100%);
+      border: 3px solid #2d5229;
+      border-radius: 22px 22px 38px 22px;
       padding: 14px;
-      max-width: 340px;
+      max-width: 370px;
+      width: 100%;
       margin: 0 auto;
-      box-shadow: 0 6px 0 #3a6635;
+      box-shadow: 0 7px 0 #2d5229;
     }
     .handheld-bezel {
-      background: #2b472c;
-      border-radius: 12px 12px 24px 12px;
+      background: #233b27;
+      border-radius: 12px 12px 26px 12px;
       padding: 10px;
     }
     .handheld-hud {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 11px;
       font-weight: 700;
-      color: #dff0dc;
+      color: #e6f6e3;
       margin-bottom: 6px;
+      padding: 0 2px;
+    }
+    .maze-sky {
+      background: linear-gradient(90deg, #dff3da 0%, #f5fbf3 50%, #d4ebd0 100%);
+      border-radius: 6px 6px 0 0;
+      padding: 3px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #3a6635;
+      border-bottom: 1.5px solid #9cc795;
     }
     .maze-grid {
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      width: 100%;
+      aspect-ratio: 1 / 1;
       background: #f5fbf3;
-      border-radius: 8px;
+      border-radius: 0 0 8px 8px;
       overflow: hidden;
-      aspect-ratio: 1;
     }
     .maze-cell {
+      width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
+      font-size: clamp(11px, 3.2vw, 16px);
+      line-height: 1;
+      position: relative;
     }
     .maze-cell.wall {
-      background: #4a8243;
+      background: #3d7037;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
     }
     .maze-cell.path {
-      background: #f5fbf3;
+      background: #f7fcf5;
     }
-    .handheld-brand {
-      text-align: left;
-      font-size: 11px;
+    .maze-cell.deco::after {
+      content: attr(data-deco);
+      font-size: 9px;
+      color: rgba(74, 130, 67, 0.42);
       font-weight: 700;
-      color: #3a6635;
-      letter-spacing: 0.08em;
-      margin: 8px 4px;
+      pointer-events: none;
+    }
+    .maze-cell.hint-glow {
+      background: #cbeac4 !important;
+      box-shadow: inset 0 0 0 2px #3a6635;
+    }
+    .handheld-midbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 4px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #2d5229;
+      letter-spacing: 0.06em;
     }
     .handheld-controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 8px;
+      gap: 10px;
+      padding: 4px 6px 2px;
     }
     .dpad {
       display: grid;
-      grid-template-columns: repeat(3, 34px);
-      grid-template-rows: repeat(3, 34px);
-      gap: 2px;
+      grid-template-columns: repeat(3, 36px);
+      grid-template-rows: repeat(3, 36px);
+      gap: 3px;
+      flex-shrink: 0;
     }
     .dpad button {
       background: #233b27;
       color: #ffffff;
       border: none;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 13px;
       padding: 0;
-      box-shadow: 0 2px 0 #142417;
+      box-shadow: 0 3px 0 #122115;
+      cursor: pointer;
     }
     .dpad button:active {
       transform: translateY(2px);
+      box-shadow: 0 1px 0 #122115;
+    }
+    .ab-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .ab-buttons {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .ab-btn-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #2d5229;
+    }
+    .ab-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid #2d5229;
+      background: #558f4e;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 0;
+      box-shadow: 0 3px 0 #2d5229;
+      cursor: pointer;
+    }
+    .ab-btn.alt-btn {
+      background: #e9f6e6;
+      color: #2d5229;
+    }
+    .ab-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #2d5229;
     }
     /* Final Award Certificate */
     .award-card {
@@ -904,12 +993,12 @@ function renderGameHub(stage) {
     <h1 class="feature-title">Mini Games 🎮</h1>
     <p class="feature-subtitle">Selesaikan 3 level di bawah buat buka hadiah spesial di akhir!</p>
     <div class="quest-stepper">
-      <button class="quest-step ${stage === 1 ? "active" : ""} ${unlockedStage >= 1 ? "unlocked" : ""}" id="step1">Lv.1 💘</button>
-      <button class="quest-step ${stage === 2 ? "active" : ""} ${unlockedStage >= 2 ? "unlocked" : ""}" id="step2" ${unlockedStage < 2 ? "disabled" : ""}>Lv.2 🔤</button>
-      <button class="quest-step ${stage === 3 ? "active" : ""} ${unlockedStage >= 3 ? "unlocked" : ""}" id="step3" ${unlockedStage < 3 ? "disabled" : ""}>Lv.3 🕹️</button>
-      <button class="quest-step ${stage === 4 ? "active" : ""} ${unlockedStage >= 4 ? "unlocked" : ""}" id="step4" ${unlockedStage < 4 ? "disabled" : ""}>🏆 Award</button>
+      <button type="button" class="quest-step ${stage === 1 ? "active" : ""} ${unlockedStage >= 1 ? "unlocked" : ""}" id="step1">Lv.1 💘</button>
+      <button type="button" class="quest-step ${stage === 2 ? "active" : ""} ${unlockedStage >= 2 ? "unlocked" : ""}" id="step2" ${unlockedStage < 2 ? "disabled" : ""}>Lv.2 🔤</button>
+      <button type="button" class="quest-step ${stage === 3 ? "active" : ""} ${unlockedStage >= 3 ? "unlocked" : ""}" id="step3" ${unlockedStage < 3 ? "disabled" : ""}>Lv.3 🕹️</button>
+      <button type="button" class="quest-step ${stage === 4 ? "active" : ""} ${unlockedStage >= 4 ? "unlocked" : ""}" id="step4" ${unlockedStage < 4 ? "disabled" : ""}>🏆 Award</button>
     </div>
-    <div id="gameContainer" class="fade-panel"></div>
+    <div id="gameContainer"></div>
   `;
 
   document.getElementById("step1").onclick = () => renderGameHub(1);
@@ -924,7 +1013,7 @@ function renderGameHub(stage) {
 }
 
 // ------------------------------------------
-// LEVEL 1: TEMBAK HATINYA (59 DETIK, TARGET 15)
+// LEVEL 1: TEMBAK HATINYA (59 DETIK, TARGET 30)
 // ------------------------------------------
 function initLevel1Shooter() {
   const TARGET_SCORE = 30;
@@ -960,7 +1049,7 @@ function initLevel1Shooter() {
     "Love you endlessly",
     "My safe place",
     "Always on my mind",
-    "Thank you for coming to my lfe",
+    "Thank you for coming to my life",
     "My daily sunshine",
     "Sweetest girl ever",
     "Miss you so much",
@@ -1017,18 +1106,18 @@ function initLevel1Shooter() {
         <h3>Yeay, Targetnya Tercapai. Pacarku Keren!</h3>
         <p>Skor kamu <b>${score}</b>! Siap ga sayang lanjut ke Level 2?</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-          <button class="small-button alt" id="retryLv1">Main lagi</button>
-          <button class="small-button" id="nextLv2">Lanjut Level 2 →</button>
+          <button type="button" class="small-button alt" id="retryLv1">Main lagi</button>
+          <button type="button" class="small-button" id="nextLv2">Lanjut Level 2 →</button>
         </div>
       `;
       document.getElementById("retryLv1").onclick = () => initLevel1Shooter();
       document.getElementById("nextLv2").onclick = () => renderGameHub(2);
     } else {
       overlayEl.innerHTML = `
-        <h3>Yah, waktunya habis:(</h3>
+        <h3>Yah, waktunya habis :(</h3>
         <p>Skor ${score} / ${TARGET_SCORE}. Ayo gesernya lebih lincah, sayang!</p>
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-          <button class="small-button" id="retryLv1">Main lagi</button>
+          <button type="button" class="small-button" id="retryLv1">Main lagi</button>
         </div>
       `;
       document.getElementById("retryLv1").onclick = () => initLevel1Shooter();
@@ -1060,7 +1149,7 @@ function initLevel1Shooter() {
         x: 32 + Math.random() * (canvas.width - 64),
         y: -20,
         speed: 1.6 + Math.random() * 1.2,
-        icon: Math.random() > 0.3 ? "💚" : "💚"
+        icon: "💚"
       });
     }
 
@@ -1147,7 +1236,7 @@ const WORD_SEARCH_SETS = [
       <span class="ws-bold" data-word="SMILE">SMILE</span>. I feel so <span class="ws-bold" data-word="LUCKY">LUCKY</span>
       to call you mine, <span class="ws-bold" data-word="ALWAYS">ALWAYS</span>. ♡
     `,
-    // Terverifikasi: SPECIAL (r0 c0..6), LUCKY (r1 c1..5), COMFORT (r2 c0..6), ALWAYS (r3 c1..6), SMILE (c0 r3..7), MEMORY (c7 r0..5)
+    // SPECIAL (r0 c0..6), LUCKY (r1 c1..5), COMFORT (r2 c0..6), ALWAYS (r3 c1..6), SMILE (c0 r3..7), MEMORY (c7 r0..5)
     grid: [
       ["S", "P", "E", "C", "I", "A", "L", "M"],
       ["X", "L", "U", "C", "K", "Y", "Z", "E"],
@@ -1168,7 +1257,7 @@ const WORD_SEARCH_SETS = [
       <span class="ws-bold" data-word="HEART">HEART</span> feels <span class="ws-bold" data-word="CLOSER">CLOSER</span>
       to you, today and <span class="ws-bold" data-word="FOREVER">FOREVER</span>. ♡
     `,
-    // Terverifikasi: FOREVER (r0 c0..6), WARMTH (r1 c1..6), REASON (r2 c1..6), CLOSER (c0 r1..6), HEART (c7 r0..4), CHOSE (r5 c1..5)
+    // FOREVER (r0 c0..6), WARMTH (r1 c1..6), REASON (r2 c1..6), CLOSER (c0 r1..6), HEART (c7 r0..4), CHOSE (r5 c1..5)
     grid: [
       ["F", "O", "R", "E", "V", "E", "R", "H"],
       ["C", "W", "A", "R", "M", "T", "H", "E"],
@@ -1189,7 +1278,7 @@ const WORD_SEARCH_SETS = [
       <span class="ws-bold" data-word="PROUD">PROUD</span> of. I <span class="ws-bold" data-word="PROMISE">PROMISE</span>
       to keep choosing you until we finally share the same <span class="ws-bold" data-word="HOME">HOME</span>. ♡
     `,
-    // Terverifikasi: DISTANCE (r0 c0..7), PROMISE (r1 c0..6), LAUGH (r2 c1..5), PROUD (r3 c2..6), SAFE (c0 r2..5), HOME (c7 r1..4)
+    // DISTANCE (r0 c0..7), PROMISE (r1 c0..6), LAUGH (r2 c1..5), PROUD (r3 c2..6), SAFE (c0 r2..5), HOME (c7 r1..4)
     grid: [
       ["D", "I", "S", "T", "A", "N", "C", "E"],
       ["P", "R", "O", "M", "I", "S", "E", "H"],
@@ -1333,7 +1422,7 @@ function initLevel2WordSearch(forcedSetIdx = null) {
         window.removeEventListener("pointerup", onPointerUp);
         document.getElementById("wsWinBox").innerHTML = `
           <p style="font-weight:700; color:#3a6635; margin-bottom:8px;">Semua kata ketemu! Kamu hebat banget 💚</p>
-          <button class="small-button" id="goLv3Btn">Lanjut Level 3 (Final Stage) →</button>
+          <button type="button" class="small-button" id="goLv3Btn">Lanjut Level 3 (Final Stage) →</button>
         `;
         document.getElementById("goLv3Btn").onclick = () => renderGameHub(3);
       }
@@ -1349,61 +1438,93 @@ function initLevel2WordSearch(forcedSetIdx = null) {
 }
 
 // ------------------------------------------
-// LEVEL 3: RETRO HANDHELD MAZE (FIND YOUR WAY HOME)
+// LEVEL 3: 13x13 RETRO MAZE
 // ------------------------------------------
 function initLevel3Maze() {
   const container = document.getElementById("gameContainer");
 
   const baseMaze = [
-    [1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 0, 0, 1, 0, 0, 0, 1],
-    [1, 0, 1, 0, 1, 0, 1, 0, 1],
-    [1, 0, 1, 0, 0, 0, 1, 0, 1],
-    [1, 0, 1, 1, 1, 0, 1, 0, 1],
-    [1, 0, 0, 0, 1, 0, 0, 0, 1],
-    [1, 1, 1, 0, 1, 1, 1, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1]
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+    [1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1],
+    [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1],
+    [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1],
+    [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1],
+    [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
   ];
 
-  let player = { r: 7, c: 1 };
-  const goal = { r: 1, c: 7 };
+  const decos = {
+    "1,2": "·", "1,6": "+", "1,10": "·",
+    "3,4": "+", "3,8": "·",
+    "5,1": "+", "5,6": "·", "5,9": "+",
+    "7,2": "·", "7,4": "+", "7,8": "·",
+    "9,1": "+", "9,6": "·", "9,10": "+",
+    "11,3": "+", "11,7": "·", "11,9": "+"
+  };
+
+  let player = { r: 11, c: 1 };
+  const goal = { r: 1, c: 11 };
   let hearts = [
     { r: 1, c: 1, taken: false },
-    { r: 3, c: 5, taken: false },
-    { r: 5, c: 1, taken: false }
+    { r: 5, c: 5, taken: false },
+    { r: 7, c: 9, taken: false },
+    { r: 11, c: 11, taken: false }
   ];
+  let hintCells = new Set();
   let steps = 0;
   let won = false;
 
   container.innerHTML = `
     <div class="game-area">
       <p style="font-weight:700; font-size:15px;">Always Finds Way Back to You 🏡</p>
-      <p style="font-size:12.5px; color:#5d7860; margin-bottom:10px;">Kumpulkan 3 💚 di labirin lalu jalan menuju rumah!</p>
+      <p style="font-size:12.5px; color:#5d7860; margin-bottom:10px;">Kumpulkan <b>4 💚</b> di labirin lalu jalan menuju rumah! (<b>A</b> = arah hati, <b>B</b> = reset)</p>
       <div class="handheld-body">
         <div class="handheld-bezel">
           <div class="handheld-hud">
-            <span>💚 <span id="mzHearts">0</span>/3</span>
-            <span>LOVE QUEST</span>
+            <span>💚 <span id="mzHearts">0</span>/${hearts.length}</span>
+            <span>LOVE QUEST • LV.3</span>
             <span><span id="mzSteps">0</span> step</span>
+          </div>
+          <div class="maze-sky">
+            <span>☁️</span>
+            <span>✈️ · · ·</span>
+            <span>🌿</span>
           </div>
           <div class="maze-grid" id="mazeGrid"></div>
         </div>
-        <div class="handheld-brand">SAGE BOY • LOVE SYSTEM</div>
+        <div class="handheld-midbar">
+          <span>LOVE SYSTEM</span>
+          <span>A: HINT • B: RESET</span>
+        </div>
         <div class="handheld-controls">
           <div class="dpad">
             <div></div>
-            <button id="btnUp">▲</button>
+            <button type="button" id="btnUp" aria-label="Atas">▲</button>
             <div></div>
-            <button id="btnLeft">◄</button>
+            <button type="button" id="btnLeft" aria-label="Kiri">◄</button>
             <div></div>
-            <button id="btnRight">►</button>
+            <button type="button" id="btnRight" aria-label="Kanan">►</button>
             <div></div>
-            <button id="btnDown">▼</button>
+            <button type="button" id="btnDown" aria-label="Bawah">▼</button>
             <div></div>
           </div>
-          <div style="text-align:right;">
-            <button class="small-button alt" id="resetMazeBtn" style="font-size:12px; padding:6px 12px;">↻ Reset</button>
+          <div class="ab-group">
+            <div class="ab-buttons">
+              <div class="ab-btn-wrap">
+                <button type="button" class="ab-btn alt-btn" id="btnB" title="Reset">B</button>
+                <span>RESET</span>
+              </div>
+              <div class="ab-btn-wrap">
+                <button type="button" class="ab-btn" id="btnA" title="Tunjukkan arah hati terdekat">A</button>
+                <span>HINT</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1413,12 +1534,59 @@ function initLevel3Maze() {
 
   const mazeEl = document.getElementById("mazeGrid");
 
+  function findShortestPath(start, target) {
+    const queue = [[start]];
+    const visited = new Set([`${start.r},${start.c}`]);
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+    while (queue.length > 0) {
+      const path = queue.shift();
+      const curr = path[path.length - 1];
+      if (curr.r === target.r && curr.c === target.c) return path;
+
+      for (const [dr, dc] of dirs) {
+        const nr = curr.r + dr;
+        const nc = curr.c + dc;
+        const key = `${nr},${nc}`;
+        if (
+          nr >= 0 && nr < baseMaze.length &&
+          nc >= 0 && nc < baseMaze[0].length &&
+          baseMaze[nr][nc] === 0 &&
+          !visited.has(key)
+        ) {
+          visited.add(key);
+          queue.push([...path, { r: nr, c: nc }]);
+        }
+      }
+    }
+    return [];
+  }
+
+  function triggerHint() {
+    if (won) return;
+    const remaining = hearts.filter(h => !h.taken);
+    const target = remaining.length > 0 ? remaining[0] : goal;
+    const path = findShortestPath(player, target);
+    hintCells = new Set(path.slice(1, 5).map(p => `${p.r},${p.c}`));
+    renderMaze();
+    setTimeout(() => {
+      hintCells.clear();
+      if (document.body.contains(mazeEl)) renderMaze();
+    }, 1100);
+  }
+
   function renderMaze() {
     mazeEl.innerHTML = "";
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 9; c++) {
+    for (let r = 0; r < baseMaze.length; r++) {
+      for (let c = 0; c < baseMaze[r].length; c++) {
         const cell = document.createElement("div");
-        cell.className = `maze-cell ${baseMaze[r][c] === 1 ? "wall" : "path"}`;
+        const isWall = baseMaze[r][c] === 1;
+        const decoChar = !isWall ? decos[`${r},${c}`] : null;
+        const isHinted = hintCells.has(`${r},${c}`);
+
+        cell.className = `maze-cell ${isWall ? "wall" : "path"}${decoChar ? " deco" : ""}${isHinted ? " hint-glow" : ""}`;
+        if (decoChar) cell.dataset.deco = decoChar;
+
         if (player.r === r && player.c === c) {
           cell.textContent = "🧸";
         } else if (goal.r === r && goal.c === c) {
@@ -1439,10 +1607,17 @@ function initLevel3Maze() {
     if (won) return;
     const nr = player.r + dr;
     const nc = player.c + dc;
-    if (baseMaze[nr][nc] === 1) return;
+    if (
+      nr < 0 || nr >= baseMaze.length ||
+      nc < 0 || nc >= baseMaze[0].length ||
+      baseMaze[nr][nc] === 1
+    ) {
+      return;
+    }
 
     player = { r: nr, c: nc };
     steps++;
+    hintCells.clear();
 
     const foundH = hearts.find(h => !h.taken && h.r === nr && h.c === nc);
     if (foundH) foundH.taken = true;
@@ -1451,28 +1626,49 @@ function initLevel3Maze() {
 
     const collected = hearts.filter(h => h.taken).length;
     if (nr === goal.r && nc === goal.c) {
-      if (collected < 3) {
+      if (collected < hearts.length) {
         document.getElementById("mazeWinBox").innerHTML = `
-          <p style="font-size:13px; font-weight:700; color:#5d7860;">Ambil semua 3 💚 dulu sebelum masuk rumah ya!</p>
+          <p style="font-size:13px; font-weight:700; color:#5d7860;">Ambil semua ${hearts.length} 💚 dulu sebelum masuk rumah ya! (Tekan A buat lihat arah)</p>
         `;
       } else {
         won = true;
         unlockedStage = 4;
+        if (mazeKeyListener) {
+          window.removeEventListener("keydown", mazeKeyListener);
+          mazeKeyListener = null;
+        }
         for (let i = 0; i < 14; i++) setTimeout(makeFloatingHeart, i * 80);
         document.getElementById("mazeWinBox").innerHTML = `
           <p style="font-weight:700; color:#3a6635; margin-bottom:8px;">🎉 Selamat! Kamu berhasil namatin semua game!</p>
-          <button class="small-button" id="openFinalAwardBtn">Buka Penghargaan Utama 🏆 →</button>
+          <button type="button" class="small-button" id="openFinalAwardBtn">Buka Penghargaan Utama 🏆 →</button>
         `;
         document.getElementById("openFinalAwardBtn").onclick = () => renderGameHub(4);
       }
     }
   }
 
+  mazeKeyListener = (e) => {
+    if (!document.body.contains(mazeEl)) {
+      window.removeEventListener("keydown", mazeKeyListener);
+      mazeKeyListener = null;
+      return;
+    }
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+    }
+    if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") movePlayer(-1, 0);
+    else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") movePlayer(1, 0);
+    else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") movePlayer(0, -1);
+    else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") movePlayer(0, 1);
+  };
+
   document.getElementById("btnUp").onclick = () => movePlayer(-1, 0);
   document.getElementById("btnDown").onclick = () => movePlayer(1, 0);
   document.getElementById("btnLeft").onclick = () => movePlayer(0, -1);
   document.getElementById("btnRight").onclick = () => movePlayer(0, 1);
-  document.getElementById("resetMazeBtn").onclick = () => initLevel3Maze();
+  document.getElementById("btnA").onclick = () => triggerHint();
+  document.getElementById("btnB").onclick = () => initLevel3Maze();
+  window.addEventListener("keydown", mazeKeyListener);
 
   renderMaze();
 }
@@ -1499,7 +1695,7 @@ function renderFinalAward() {
           <span class="award-badge">💚 100% Sweetest Partner</span>
           <span class="award-badge">✨ #1 Favorite Person</span>
         </div>
-        <button class="small-button" id="celebrateAwardBtn" style="margin-top:4px;">💚 Rayakan Kemenangan!</button>
+        <button type="button" class="small-button" id="celebrateAwardBtn" style="margin-top:4px;">💚 Rayakan Kemenangan!</button>
         <div class="award-sign">
           <span>Status: <b>Official Winner</b></span>
           <span>Signed by: <b>${escapeHTML(myName)}</b></span>
@@ -1514,17 +1710,17 @@ function renderFinalAward() {
 }
 
 function escapeHTML(text) {
-  return text.replace(/[&<>"']/g, c => ({
+  return String(text).replace(/[&<>"']/g, c => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
 }
 
 const heartLayer = document.querySelector(".floating-hearts");
 function makeFloatingHeart() {
+  if (!heartLayer) return;
   const el = document.createElement("span");
   el.className = "float-heart";
-  const symbols = ["💚", "💚", "💚", "💚"];
-  el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+  el.textContent = "💚";
   el.style.left = Math.random() * 100 + "%";
   el.style.fontSize = (14 + Math.random() * 18) + "px";
   el.style.animationDuration = (7 + Math.random() * 7) + "s";
