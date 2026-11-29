@@ -65,8 +65,8 @@ document.querySelectorAll("[data-open]").forEach(btn => {
 // ==========================================
 // 0. EDIT NAMA KAMU & DIA DI SINI
 // ==========================================
-const girlfriendName = "[Nama Dia]";
-const myName = "[Nama Kamu]";
+const girlfriendName = "Naly";
+const myName = "Ael";
 
 // ==========================================
 // 1. EDIT LOVE LETTER KAMU DI SINI
@@ -151,7 +151,6 @@ const SFX = (() => {
   }
 
   return {
-    // Space Shooter SFX
     shoot() {
       playTone({ freqStart: 780, freqEnd: 340, duration: 0.06, type: "triangle", volume: 0.05 });
     },
@@ -169,8 +168,6 @@ const SFX = (() => {
       playTone({ freqStart: 311.13, freqEnd: 277.18, duration: 0.16, type: "sawtooth", volume: 0.055, delay: 0 });
       playTone({ freqStart: 246.94, freqEnd: 196.0, duration: 0.24, type: "sawtooth", volume: 0.055, delay: 0.15 });
     },
-
-    // Word Search SFX
     selectTick() {
       playTone({ freqStart: 460, freqEnd: 520, duration: 0.035, type: "sine", volume: 0.045 });
     },
@@ -178,8 +175,6 @@ const SFX = (() => {
       playTone({ freqStart: 659.25, freqEnd: 783.99, duration: 0.09, type: "sine", volume: 0.09, delay: 0 });
       playTone({ freqStart: 987.77, freqEnd: 1318.51, duration: 0.15, type: "triangle", volume: 0.09, delay: 0.08 });
     },
-
-    // Maze SFX
     step() {
       playTone({ freqStart: 240, freqEnd: 190, duration: 0.04, type: "square", volume: 0.03 });
     },
@@ -280,7 +275,6 @@ function lerpHex(hexA, hexB, t) {
 
 function getSkyThemeByMinutes(mins) {
   const m = ((mins % 1440) + 1440) % 1440;
-  // 05.21 - 05.30: matahari terbit
   if (m >= 321 && m <= 330) {
     return {
       skyTop: "#3c2f6b", skyMid: "#c76377", skyBot: "#f7b379",
@@ -291,7 +285,6 @@ function getSkyThemeByMinutes(mins) {
       starAlpha: 0.14, textColor: "#fff4eb", textStroke: "rgba(44, 28, 66, 0.65)"
     };
   }
-  // 05.31 - 06.00: mulai pagi
   if (m >= 331 && m <= 360) {
     return {
       skyTop: "#5f9ad1", skyMid: "#9ecae8", skyBot: "#fae2b6",
@@ -302,7 +295,6 @@ function getSkyThemeByMinutes(mins) {
       starAlpha: 0.0, textColor: "#ffffff", textStroke: "rgba(42, 74, 105, 0.52)"
     };
   }
-  // 06.00 - 11.59: pagi
   if (m >= 360 && m <= 719) {
     return {
       skyTop: "#448ed0", skyMid: "#82bfec", skyBot: "#d7effa",
@@ -313,7 +305,6 @@ function getSkyThemeByMinutes(mins) {
       starAlpha: 0.0, textColor: "#ffffff", textStroke: "rgba(33, 69, 104, 0.52)"
     };
   }
-  // 12.00 - 17.20: siang & 17.00-17.20 mulai sedikit oren
   if (m >= 720 && m <= 1040) {
     const tLate = m <= 1020 ? 0 : Math.min(1, (m - 1020) / 20);
     return {
@@ -335,7 +326,6 @@ function getSkyThemeByMinutes(mins) {
       textStroke: "rgba(32, 62, 92, 0.55)"
     };
   }
-  // 17.21 - 17.59: sunset
   if (m >= 1041 && m <= 1079) {
     return {
       skyTop: "#282559", skyMid: "#b54e63", skyBot: "#f2894e",
@@ -346,7 +336,6 @@ function getSkyThemeByMinutes(mins) {
       starAlpha: 0.24, textColor: "#fff5ee", textStroke: "rgba(45, 25, 58, 0.65)"
     };
   }
-  // 18.00 - 22.00: malem
   if (m >= 1080 && m <= 1320) {
     return {
       skyTop: "#111e45", skyMid: "#1b316b", skyBot: "#28468a",
@@ -357,7 +346,6 @@ function getSkyThemeByMinutes(mins) {
       starAlpha: 0.85, textColor: "#ffd6e0", textStroke: "rgba(10, 18, 44, 0.72)"
     };
   }
-  // 22.01 - 05.20: larut malem
   return {
     skyTop: "#080f26", skyMid: "#0f1a3d", skyBot: "#172757",
     mtnBack: "#1e2e5c", mtnMid: "#152247", mtnFront: "#142c24",
@@ -1254,46 +1242,17 @@ function renderReason(animate = true) {
 // 3-STAGE LOVE QUEST + BEST GIRLFRIEND AWARD
 // ==========================================
 function injectQuestStyles() {
-  if (document.getElementById("loveQuestStyles")) return;
+  const existing = document.getElementById("loveQuestStyles");
+  if (existing) existing.remove();
+
   const style = document.createElement("style");
   style.id = "loveQuestStyles";
   style.textContent = `
     .quest-top-bar {
       display: flex;
-      justify-content: center;
+      justify-content: flex-end;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .quest-stepper {
-      display: flex;
-      gap: 6px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .quest-step {
-      background: #f3faef;
-      border: 2px solid #9cc795;
-      color: #5d7860;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .quest-step.active {
-      background: #68a361;
-      border-color: #3a6635;
-      color: #ffffff;
-    }
-    .quest-step.unlocked:not(.active) {
-      border-color: #3a6635;
-      color: #3a6635;
-    }
-    .quest-step:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+      margin-bottom: 10px;
     }
     .sfx-toggle-btn {
       background: #eef8ec;
@@ -1320,7 +1279,7 @@ function injectQuestStyles() {
     .shooter-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(35, 59, 39, 0.84);
+      background: rgba(35, 59, 39, 0.86);
       backdrop-filter: blur(3px);
       border-radius: 16px;
       display: flex;
@@ -1330,6 +1289,7 @@ function injectQuestStyles() {
       padding: 18px;
       color: #ffffff;
       text-align: center;
+      z-index: 5;
     }
     .shooter-overlay h3 {
       font-family: 'Playfair Display', serif;
@@ -1412,6 +1372,7 @@ function injectQuestStyles() {
       box-shadow: 0 7px 0 #2d5229;
     }
     .handheld-bezel {
+      position: relative;
       background: #233b27;
       border-radius: 12px 12px 26px 12px;
       padding: 10px;
@@ -1554,68 +1515,125 @@ function injectQuestStyles() {
       transform: translateY(2px);
       box-shadow: 0 1px 0 #2d5229;
     }
-    .award-card {
-      background: linear-gradient(180deg, #ffffff 0%, #eef8ec 100%);
-      border: 3px solid #3a6635;
-      border-radius: 22px;
-      padding: 10px;
-      box-shadow: 0 6px 0 #bfe0b8;
+
+    /* SERTIFIKAT ALA REFERENSI */
+    .cert-outer {
+      background: #fbf8eb;
+      border: 3px solid #2d5229;
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 8px 22px rgba(35, 59, 39, 0.14);
     }
-    .award-inner {
-      border: 2px dashed #68a361;
-      border-radius: 16px;
-      padding: 20px 16px;
+    .cert-frame {
+      border: 2px solid #496e46;
+      outline: 3px solid #d5e6d1;
+      outline-offset: 2px;
+      border-radius: 10px;
+      padding: 18px 14px 16px;
+      background: linear-gradient(180deg, #fffdf6 0%, #f7f9ef 100%);
       text-align: center;
-      background: #ffffff;
+      position: relative;
     }
-    .award-medal {
-      width: 66px;
-      height: 66px;
-      margin: 0 auto 10px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #e7f6e4 0%, #bfe0b8 100%);
-      border: 2.5px solid #3a6635;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-      box-shadow: 0 4px 10px rgba(58, 102, 53, 0.16);
+    .cert-kicker {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #3f5e3c;
+      text-transform: uppercase;
+      margin-bottom: 4px;
     }
-    .award-recipient {
+    .cert-main-title {
       font-family: 'Playfair Display', serif;
-      font-size: 24px;
+      font-size: clamp(16px, 4.4vw, 21px);
       font-weight: 700;
-      color: #233b27;
-      border-bottom: 2px solid #9cc795;
-      display: inline-block;
-      padding: 2px 18px 4px;
-      margin: 8px 0 12px;
+      color: #1c2e1d;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
     }
-    .award-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: center;
-      margin: 14px 0;
+    .cert-flourish {
+      color: #4f794b;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      margin: 6px 0 10px;
     }
-    .award-badge {
-      background: #eef8ec;
-      border: 1.5px solid #68a361;
-      color: #3a6635;
+    .cert-presented {
       font-size: 11.5px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
+      font-style: italic;
+      color: #486346;
+      margin-bottom: 4px;
     }
-    .award-sign {
-      margin-top: 14px;
-      padding-top: 10px;
-      border-top: 1px solid #d8edd4;
+    .cert-name-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 2px auto 8px;
+    }
+    .cert-hearts {
+      color: #e6485c;
+      font-size: 15px;
+      letter-spacing: -2px;
+      user-select: none;
+    }
+    .cert-recipient-name {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(24px, 6.5vw, 32px);
+      font-weight: 700;
+      color: #1d331f;
+      border-bottom: 1.5px solid #3f5e3c;
+      padding: 0 18px 2px;
+      line-height: 1.25;
+    }
+    .cert-subcopy {
       font-size: 12px;
-      color: #5d7860;
+      font-style: italic;
+      line-height: 1.5;
+      color: #3f593d;
+      max-width: 310px;
+      margin: 0 auto 14px;
+    }
+    .cert-footer-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      gap: 12px;
+      margin-top: 8px;
+      padding-top: 4px;
+    }
+    .cert-stamp-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 105px;
+    }
+    .cert-stamp {
+      border: 2.5px solid #c93b4b;
+      color: #c93b4b;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      transform: rotate(-8deg);
+      background: rgba(201, 59, 75, 0.05);
+      margin-bottom: 4px;
+    }
+    .cert-sig-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 118px;
+    }
+    .cert-sig-line {
+      width: 112px;
+      border-top: 1.5px solid #2d5229;
+      margin-top: -2px;
+      padding-top: 3px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #2d5229;
     }
   `;
   document.head.appendChild(style);
@@ -1626,16 +1644,10 @@ function renderGameHub(stage) {
   injectQuestStyles();
 
   featureContent.innerHTML = `
-    <p class="eyebrow" style="display:table; margin: 0 auto 8px;">3-stage love challenge</p>
+    <p class="eyebrow" style="display:table; margin: 0 auto 8px;">3 STAGE LOVE CHALLENGE</p>
     <h1 class="feature-title">Mini Games 🎮</h1>
-    <p class="feature-subtitle">Selesaikan 3 level di bawah buat buka hadiah spesial di akhir!</p>
+    <p class="feature-subtitle">Seleseiin 3 game di bawah ini, sayang!</p>
     <div class="quest-top-bar">
-      <div class="quest-stepper" style="margin-bottom:0;">
-        <button type="button" class="quest-step ${stage === 1 ? "active" : ""} ${unlockedStage >= 1 ? "unlocked" : ""}" id="step1">Lv.1 💘</button>
-        <button type="button" class="quest-step ${stage === 2 ? "active" : ""} ${unlockedStage >= 2 ? "unlocked" : ""}" id="step2" ${unlockedStage < 2 ? "disabled" : ""}>Lv.2 🔤</button>
-        <button type="button" class="quest-step ${stage === 3 ? "active" : ""} ${unlockedStage >= 3 ? "unlocked" : ""}" id="step3" ${unlockedStage < 3 ? "disabled" : ""}>Lv.3 🕹️</button>
-        <button type="button" class="quest-step ${stage === 4 ? "active" : ""} ${unlockedStage >= 4 ? "unlocked" : ""}" id="step4" ${unlockedStage < 4 ? "disabled" : ""}>🏆 Award</button>
-      </div>
       <button type="button" class="sfx-toggle-btn ${sfxEnabled ? "" : "muted"}" id="sfxToggleBtn">
         ${sfxEnabled ? "🔊 SFX ON" : "🔇 SFX OFF"}
       </button>
@@ -1649,11 +1661,6 @@ function renderGameHub(stage) {
     renderGameHub(stage);
   };
 
-  document.getElementById("step1").onclick = () => renderGameHub(1);
-  if (unlockedStage >= 2) document.getElementById("step2").onclick = () => renderGameHub(2);
-  if (unlockedStage >= 3) document.getElementById("step3").onclick = () => renderGameHub(3);
-  if (unlockedStage >= 4) document.getElementById("step4").onclick = () => renderGameHub(4);
-
   if (stage === 1) initLevel1Shooter();
   else if (stage === 2) initLevel2WordSearch();
   else if (stage === 3) initLevel3Maze();
@@ -1661,15 +1668,15 @@ function renderGameHub(stage) {
 }
 
 // ------------------------------------------
-// LEVEL 1: SPACE SHOOTER — TEMBAK HATINYA
+// LEVEL 1: LOVES SHOOTER
 // ------------------------------------------
 function initLevel1Shooter() {
   const TARGET_SCORE = 30;
   const container = document.getElementById("gameContainer");
   container.innerHTML = `
     <div class="game-area">
-      <p style="font-weight:700; font-size:15px;">Tembak Hatinya! 💘</p>
-      <p style="font-size:12.5px; color:#5d7860;">Geser panahnya terus kumpulin <b>${TARGET_SCORE} hati</b> sebelum waktu habis!</p>
+      <p style="font-weight:700; font-size:15px;">LOVES SHOOTER</p>
+      <p style="font-size:12.5px; color:#5d7860;">geser panahnya sampe kumpulin <b>${TARGET_SCORE} hati</b> sebelum waktunya habis, sayang!</p>
       <div style="display:flex; justify-content:center; gap:14px; margin-top:8px; font-size:13px; font-weight:700;">
         <span style="background:#eef8ec; border:1.5px solid #3a6635; padding:3px 12px; border-radius:999px;">Waktu: <span id="shootTime">59</span>s</span>
         <span style="background:#eef8ec; border:1.5px solid #3a6635; padding:3px 12px; border-radius:999px;">Skor: <span id="shootScore">0</span> / ${TARGET_SCORE}</span>
@@ -1859,7 +1866,7 @@ function initLevel1Shooter() {
 }
 
 // ------------------------------------------
-// LEVEL 2: WORD SEARCH — SERET KATA
+// LEVEL 2: LOVE WORDS FOUND — SERET KATA
 // ------------------------------------------
 const WORD_SEARCH_SETS = [
   {
@@ -1955,16 +1962,13 @@ function initLevel2WordSearch(forcedSetIdx = null) {
 
   container.innerHTML = `
     <div class="game-area">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-        <span style="font-weight:700; font-size:14px;">🔍 Words found: <span id="wsCount">0</span> / ${targetWords.length}</span>
-        <span style="font-size:11.5px; font-weight:700; color:#3a6635; background:#eef8ec; border:1.5px solid #9cc795; padding:2px 10px; border-radius:999px;">
-          Puzzle #${setIdx + 1} / 3
-        </span>
+      <div style="display:flex; justify-content:flex-start; align-items:center; margin-bottom:8px;">
+        <span style="font-weight:700; font-size:14px;">🔍 Love Words Found: <span id="wsCount">0</span> / ${targetWords.length}</span>
       </div>
       <div class="ws-letter-box">
         ${currentSet.paragraphHTML}
         <div style="margin-top:8px; font-size:11.5px; color:#5d7860; text-align:center;">
-          (Seret/usap huruf di kotak bawah secara mendatar atau menurun untuk menemukan kata yang ditebalkan!)
+          seret/usap huruf kotak di bawah ini secara mendatar atau menurun buat nemuin keywordnya, sayang!
         </div>
       </div>
       <div class="ws-grid" id="wsGrid"></div>
@@ -2076,7 +2080,7 @@ function initLevel2WordSearch(forcedSetIdx = null) {
 }
 
 // ------------------------------------------
-// LEVEL 3: RETRO MAZE — 13x13 LABIRIN
+// LEVEL 3: AEL ALWAYS FINDS HER WAY BACK TO NALY
 // ------------------------------------------
 function initLevel3Maze() {
   const container = document.getElementById("gameContainer");
@@ -2120,7 +2124,7 @@ function initLevel3Maze() {
 
   container.innerHTML = `
     <div class="game-area">
-      <p style="font-weight:700; font-size:15px;">Always Finds Way Back to You 🏡</p>
+      <p style="font-weight:700; font-size:15px;">Ael always finds her way back to Naly</p>
       <p style="font-size:12.5px; color:#5d7860; margin-bottom:10px;">Kumpulkan <b>4 💚</b> di labirin lalu jalan menuju rumah! (<b>A</b> = arah hati, <b>B</b> = reset)</p>
       <div class="handheld-body">
         <div class="handheld-bezel">
@@ -2134,7 +2138,13 @@ function initLevel3Maze() {
             <span>✈️ · · ·</span>
             <span>🌿</span>
           </div>
-          <div class="maze-grid" id="mazeGrid"></div>
+          <div style="position:relative;">
+            <div class="maze-grid" id="mazeGrid"></div>
+            <div id="mazeCompleteOverlay" class="shooter-overlay hidden" style="border-radius:0 0 8px 8px;">
+              <h3>You’re my home, sayang.</h3>
+              <button type="button" class="small-button" id="thisIsRewardBtn">this is reward for you</button>
+            </div>
+          </div>
         </div>
         <div class="handheld-midbar">
           <span>LOVE SYSTEM</span>
@@ -2166,11 +2176,12 @@ function initLevel3Maze() {
           </div>
         </div>
       </div>
-      <div id="mazeWinBox" style="margin-top:12px;"></div>
+      <div id="mazeWinBox" style="margin-top:10px;"></div>
     </div>
   `;
 
   const mazeEl = document.getElementById("mazeGrid");
+  const completeOverlay = document.getElementById("mazeCompleteOverlay");
 
   function findShortestPath(start, target) {
     const queue = [[start]];
@@ -2285,11 +2296,8 @@ function initLevel3Maze() {
           mazeKeyListener = null;
         }
         for (let i = 0; i < 14; i++) setTimeout(makeFloatingHeart, i * 80);
-        document.getElementById("mazeWinBox").innerHTML = `
-          <p style="font-weight:700; color:#3a6635; margin-bottom:8px;">🎉 Selamat! Kamu berhasil namatin semua game!</p>
-          <button type="button" class="small-button" id="openFinalAwardBtn">Buka Penghargaan Utama 🏆 →</button>
-        `;
-        document.getElementById("openFinalAwardBtn").onclick = () => renderGameHub(4);
+        completeOverlay.classList.remove("hidden");
+        document.getElementById("thisIsRewardBtn").onclick = () => renderGameHub(4);
       }
     }
   }
@@ -2324,32 +2332,45 @@ function initLevel3Maze() {
 }
 
 // ------------------------------------------
-// FINAL REWARD: BEST GIRLFRIEND AWARD
+// FINAL REWARD: BEST GIRLFRIEND CERTIFICATE
 // ------------------------------------------
 function renderFinalAward() {
   const container = document.getElementById("gameContainer");
 
   container.innerHTML = `
-    <div class="award-card">
-      <div class="award-inner">
-        <div class="award-medal">🏆</div>
-        <p class="eyebrow" style="margin-bottom:4px;">certificate of excellence</p>
-        <h2 style="font-family:'Playfair Display', serif; font-size:25px; color:#233b27;">Best Girlfriend Award</h2>
-        <p style="font-size:12.5px; color:#5d7860; margin-top:6px;">Diberikan dengan penuh cinta kepada:</p>
-        <div class="award-recipient">${escapeHTML(girlfriendName)}</div>
-        <p style="font-size:13px; line-height:1.65; color:#355438; max-width:340px; margin:0 auto;">
-          Atas kesabaran, kehangatan, dan tawa yang selalu bikin hubungan kita terasa dekat walau terpisah jarak. Terima kasih sudah jadi rumah terbaik buat aku. ♡
+    <div class="cert-outer">
+      <div class="cert-frame">
+        <p class="cert-kicker">OFFICIAL RECOGNITION THAT YOU ARE THE:</p>
+        <h2 class="cert-main-title">BEST GIRLFRIEND IN THE WORLD</h2>
+        <div class="cert-flourish">✦ ─── ❀ ─── ✦</div>
+
+        <p class="cert-presented">This Certificate Is Proudly Presented To:</p>
+        <div class="cert-name-row">
+          <span class="cert-hearts">♥♥</span>
+          <span class="cert-recipient-name">${escapeHTML(girlfriendName)}</span>
+          <span class="cert-hearts">♥♥</span>
+        </div>
+
+        <p class="cert-subcopy">
+          You have been selected for this certificate to acknowledge how much you are loved &amp; appreciated.
         </p>
-        <div class="award-badges">
-          <span class="award-badge">🌿 Distance-Proof Heart</span>
-          <span class="award-badge">💚 100% Sweetest Partner</span>
-          <span class="award-badge">✨ #1 Favorite Person</span>
+
+        <div class="cert-footer-row">
+          <div class="cert-stamp-box">
+            <div class="cert-stamp">APPROVED</div>
+          </div>
+
+          <div class="cert-sig-box">
+            <svg width="112" height="38" viewBox="0 0 112 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Paraf Ael">
+              <path d="M18 30C22 15 27 6 30 6C32 6 31 21 31 29M22 20C27 19 33 18 38 17" stroke="#1d331f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M44 22C49 22 53 18 52 15C51 12 45 14 44 20C43 26 48 29 55 27" stroke="#1d331f" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M62 7C60 15 58 24 60 28C62 31 68 25 88 23" stroke="#1d331f" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="cert-sig-line">SIGNATURE</div>
+          </div>
         </div>
-        <button type="button" class="small-button" id="celebrateAwardBtn" style="margin-top:4px;">💚 Rayakan Kemenangan!</button>
-        <div class="award-sign">
-          <span>Status: <b>Official Winner</b></span>
-          <span>Signed by: <b>${escapeHTML(myName)}</b></span>
-        </div>
+
+        <button type="button" class="small-button" id="celebrateAwardBtn" style="margin-top:16px;">💚 Rayakan Kemenangan!</button>
       </div>
     </div>
   `;
