@@ -106,6 +106,109 @@ let reasonIndex = 0;
 let lovedReasons = new Set();
 let unlockedStage = 1; // 1 = Lv.1, 2 = Lv.2, 3 = Lv.3, 4 = Best Girlfriend Award
 let wsSessionRotated = false;
+let sfxEnabled = true;
+
+// ==========================================
+// SOUND EFFECT ENGINE (WEB AUDIO API)
+// ==========================================
+const SFX = (() => {
+  let audioCtx = null;
+
+  function ensureCtx() {
+    if (!sfxEnabled) return null;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone({ freqStart, freqEnd, duration = 0.08, type = "sine", volume = 0.09, delay = 0 }) {
+    const ctx = ensureCtx();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, now);
+    if (freqEnd !== undefined) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+    }
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  return {
+    // Space Shooter SFX
+    shoot() {
+      playTone({ freqStart: 780, freqEnd: 340, duration: 0.06, type: "triangle", volume: 0.05 });
+    },
+    hitHeart() {
+      playTone({ freqStart: 587.33, freqEnd: 880, duration: 0.09, type: "sine", volume: 0.09 });
+      playTone({ freqStart: 1174.66, freqEnd: 1318.51, duration: 0.08, type: "sine", volume: 0.06, delay: 0.04 });
+    },
+    winLevel() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, idx) => {
+        playTone({ freqStart: f, freqEnd: f * 1.01, duration: 0.14, type: "triangle", volume: 0.1, delay: idx * 0.09 });
+      });
+    },
+    loseLevel() {
+      playTone({ freqStart: 311.13, freqEnd: 277.18, duration: 0.16, type: "sawtooth", volume: 0.055, delay: 0 });
+      playTone({ freqStart: 246.94, freqEnd: 196.0, duration: 0.24, type: "sawtooth", volume: 0.055, delay: 0.15 });
+    },
+
+    // Word Search SFX
+    selectTick() {
+      playTone({ freqStart: 460, freqEnd: 520, duration: 0.035, type: "sine", volume: 0.045 });
+    },
+    wordFound() {
+      playTone({ freqStart: 659.25, freqEnd: 783.99, duration: 0.09, type: "sine", volume: 0.09, delay: 0 });
+      playTone({ freqStart: 987.77, freqEnd: 1318.51, duration: 0.15, type: "triangle", volume: 0.09, delay: 0.08 });
+    },
+
+    // Maze SFX
+    step() {
+      playTone({ freqStart: 240, freqEnd: 190, duration: 0.04, type: "square", volume: 0.03 });
+    },
+    collectHeart() {
+      playTone({ freqStart: 987.77, freqEnd: 987.77, duration: 0.07, type: "square", volume: 0.055, delay: 0 });
+      playTone({ freqStart: 1318.51, freqEnd: 1318.51, duration: 0.14, type: "square", volume: 0.055, delay: 0.065 });
+    },
+    hint() {
+      playTone({ freqStart: 700, freqEnd: 960, duration: 0.08, type: "sine", volume: 0.07, delay: 0 });
+      playTone({ freqStart: 960, freqEnd: 1200, duration: 0.1, type: "sine", volume: 0.07, delay: 0.07 });
+    },
+    bumpWall() {
+      playTone({ freqStart: 150, freqEnd: 95, duration: 0.06, type: "triangle", volume: 0.05 });
+    },
+    victoryFanfare() {
+      const melody = [
+        { f: 523.25, d: 0.11, t: 0 },
+        { f: 659.25, d: 0.11, t: 0.11 },
+        { f: 783.99, d: 0.11, t: 0.22 },
+        { f: 1046.5, d: 0.26, t: 0.33 },
+        { f: 783.99, d: 0.11, t: 0.61 },
+        { f: 1046.5, d: 0.34, t: 0.73 }
+      ];
+      melody.forEach(n => {
+        playTone({ freqStart: n.f, freqEnd: n.f, duration: n.d, type: "square", volume: 0.055, delay: n.t });
+      });
+    }
+  };
+})();
 
 function openFeature(feature) {
   showScreen("feature");
@@ -423,6 +526,7 @@ function startSmoothDaisyLoveMeNot() {
 
     const removed = petals.splice(idx, 1)[0];
     pluckedCount++;
+    SFX.selectTick();
 
     topPhrase = pluckedCount % 2 === 1 ? "LOVES ME" : "LOVES ME NOT";
 
@@ -443,6 +547,7 @@ function startSmoothDaisyLoveMeNot() {
 
     if (petals.length === 0) {
       finishedAllPetals = true;
+      SFX.winLevel();
       spawnCelebrationHearts();
       for (let k = 0; k < 12; k++) setTimeout(makeFloatingHeart, k * 55);
     }
@@ -873,9 +978,6 @@ function startInteractiveScrollBouquet() {
   if (!canvas) return;
   const { ctx, w, h } = setupHiDPICanvas(canvas, 350, 450);
 
-  // Grid buket bunga karakter warna-warni berbalut kertas krem & pita merah
-  // "." = kosong, "Y" = kuning, "P" = ungu/pink muda, "M" = magenta/pink tua,
-  // "W" = kertas buket krem, "R" = pita merah
   const bouquetArt = [
     "..............YYYYYYYY..............",
     "...........YYYYPPPPPPYYYY...........",
@@ -912,9 +1014,10 @@ function startInteractiveScrollBouquet() {
 
   const charSet = ["+", "*", "#", "%", "@", "~", "=", "^"];
 
-  let revealProgress = 0; // 0.0 -> 1.0
+  let revealProgress = 0;
   let dragging = false;
   let lastPointerY = 0;
+  let completedSoundPlayed = false;
 
   const pctLabel = document.getElementById("scrollPctLabel");
   const hintTag = document.getElementById("scrollHintTag");
@@ -937,22 +1040,23 @@ function startInteractiveScrollBouquet() {
   function setProgress(val) {
     revealProgress = Math.max(0, Math.min(1, val));
     if (pctLabel) pctLabel.textContent = `${Math.round(revealProgress * 100)}%`;
-    if (hintTag) {
-      if (revealProgress >= 0.99) {
-        hintTag.textContent = "💖 Buket terbuka penuh!";
-      } else {
-        hintTag.textContent = "↓ Geser / Scroll ke bawah";
+    if (revealProgress >= 0.99) {
+      if (hintTag) hintTag.textContent = "💖 Buket terbuka penuh!";
+      if (!completedSoundPlayed) {
+        completedSoundPlayed = true;
+        SFX.winLevel();
       }
+    } else {
+      if (hintTag) hintTag.textContent = "↓ Geser / Scroll ke bawah";
+      if (revealProgress < 0.2) completedSoundPlayed = false;
     }
   }
 
-  // Support wheel (scroll mouse/trackpad) di dalam canvas
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
     setProgress(revealProgress + e.deltaY * 0.0014);
   }, { passive: false });
 
-  // Support drag / swipe sentuhan di HP & mouse
   canvas.addEventListener("pointerdown", (e) => {
     dragging = true;
     lastPointerY = e.clientY;
@@ -963,8 +1067,7 @@ function startInteractiveScrollBouquet() {
     if (!dragging || !document.body.contains(canvas)) return;
     const dy = e.clientY - lastPointerY;
     lastPointerY = e.clientY;
-    // Geser ke bawah (dy > 0) atau ke atas (dy < 0) keduanya memajukan progres biar gampang
-    setProgress(revealProgress + Math.abs(dy) * 0.0045 * (dy >= 0 ? 1 : 1));
+    setProgress(revealProgress + Math.abs(dy) * 0.0045);
   };
 
   const onPointerUp = () => {
@@ -976,6 +1079,7 @@ function startInteractiveScrollBouquet() {
   window.addEventListener("pointerup", onPointerUp);
 
   document.getElementById("resetScrollBouquetBtn").onclick = () => {
+    completedSoundPlayed = false;
     setProgress(0);
   };
 
@@ -1002,7 +1106,6 @@ function startInteractiveScrollBouquet() {
   function render(now) {
     const t = now / 1000;
 
-    // Background malam biru keunguan ala referensi
     const bgGrad = ctx.createLinearGradient(0, 0, w, h);
     bgGrad.addColorStop(0, "#1c2563");
     bgGrad.addColorStop(0.55, "#2b2f7a");
@@ -1010,7 +1113,6 @@ function startInteractiveScrollBouquet() {
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // Bintang-bintang halus
     stars.forEach(st => {
       const tw = 0.3 + 0.7 * Math.sin(t * 2.2 + st.phase);
       ctx.fillStyle = `rgba(255, 248, 220, ${(0.35 + tw * 0.55).toFixed(2)})`;
@@ -1019,14 +1121,12 @@ function startInteractiveScrollBouquet() {
       ctx.fill();
     });
 
-    // Hati-hati kecil berjatuhan pelan
     hearts.forEach(ht => {
       const yPos = (((ht.y + t * ht.speed) % (h + 24)) + (h + 24)) % (h + 24) - 12;
       const xPos = ht.x + Math.sin(t * 1.4 + ht.phase) * 7;
       drawTinyHeart(xPos, yPos, ht.size, 0.78);
     });
 
-    // Gambar grid buket karakter sesuai revealProgress
     const totalRows = bouquetArt.length;
     const cols = bouquetArt[0].length;
     const cellW = 8.8;
@@ -1063,7 +1163,6 @@ function startInteractiveScrollBouquet() {
       }
     }
 
-    // Petunjuk "scroll ↓" di bawah saat belum terbuka penuh
     if (revealProgress < 0.98) {
       const bounceY = Math.sin(t * 4) * 3;
       ctx.save();
@@ -1121,6 +1220,7 @@ function renderReason(animate = true) {
         lovedReasons.delete(reasonIndex);
       } else {
         lovedReasons.add(reasonIndex);
+        SFX.wordFound();
         for (let i = 0; i < 6; i++) setTimeout(makeFloatingHeart, i * 70);
       }
       renderReason(false);
@@ -1158,12 +1258,19 @@ function injectQuestStyles() {
   const style = document.createElement("style");
   style.id = "loveQuestStyles";
   style.textContent = `
+    .quest-top-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
     .quest-stepper {
       display: flex;
       gap: 6px;
       justify-content: center;
       flex-wrap: wrap;
-      margin-bottom: 14px;
     }
     .quest-step {
       background: #f3faef;
@@ -1187,6 +1294,21 @@ function injectQuestStyles() {
     .quest-step:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+    .sfx-toggle-btn {
+      background: #eef8ec;
+      border: 2px solid #3a6635;
+      color: #233b27;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sfx-toggle-btn.muted {
+      background: #f3f5f3;
+      border-color: #9cb09e;
+      color: #6b7d6d;
     }
     .shooter-wrap {
       position: relative;
@@ -1507,14 +1629,25 @@ function renderGameHub(stage) {
     <p class="eyebrow" style="display:table; margin: 0 auto 8px;">3-stage love challenge</p>
     <h1 class="feature-title">Mini Games 🎮</h1>
     <p class="feature-subtitle">Selesaikan 3 level di bawah buat buka hadiah spesial di akhir!</p>
-    <div class="quest-stepper">
-      <button type="button" class="quest-step ${stage === 1 ? "active" : ""} ${unlockedStage >= 1 ? "unlocked" : ""}" id="step1">Lv.1 💘</button>
-      <button type="button" class="quest-step ${stage === 2 ? "active" : ""} ${unlockedStage >= 2 ? "unlocked" : ""}" id="step2" ${unlockedStage < 2 ? "disabled" : ""}>Lv.2 🔤</button>
-      <button type="button" class="quest-step ${stage === 3 ? "active" : ""} ${unlockedStage >= 3 ? "unlocked" : ""}" id="step3" ${unlockedStage < 3 ? "disabled" : ""}>Lv.3 🕹️</button>
-      <button type="button" class="quest-step ${stage === 4 ? "active" : ""} ${unlockedStage >= 4 ? "unlocked" : ""}" id="step4" ${unlockedStage < 4 ? "disabled" : ""}>🏆 Award</button>
+    <div class="quest-top-bar">
+      <div class="quest-stepper" style="margin-bottom:0;">
+        <button type="button" class="quest-step ${stage === 1 ? "active" : ""} ${unlockedStage >= 1 ? "unlocked" : ""}" id="step1">Lv.1 💘</button>
+        <button type="button" class="quest-step ${stage === 2 ? "active" : ""} ${unlockedStage >= 2 ? "unlocked" : ""}" id="step2" ${unlockedStage < 2 ? "disabled" : ""}>Lv.2 🔤</button>
+        <button type="button" class="quest-step ${stage === 3 ? "active" : ""} ${unlockedStage >= 3 ? "unlocked" : ""}" id="step3" ${unlockedStage < 3 ? "disabled" : ""}>Lv.3 🕹️</button>
+        <button type="button" class="quest-step ${stage === 4 ? "active" : ""} ${unlockedStage >= 4 ? "unlocked" : ""}" id="step4" ${unlockedStage < 4 ? "disabled" : ""}>🏆 Award</button>
+      </div>
+      <button type="button" class="sfx-toggle-btn ${sfxEnabled ? "" : "muted"}" id="sfxToggleBtn">
+        ${sfxEnabled ? "🔊 SFX ON" : "🔇 SFX OFF"}
+      </button>
     </div>
     <div id="gameContainer"></div>
   `;
+
+  document.getElementById("sfxToggleBtn").onclick = () => {
+    sfxEnabled = !sfxEnabled;
+    if (sfxEnabled) SFX.selectTick();
+    renderGameHub(stage);
+  };
 
   document.getElementById("step1").onclick = () => renderGameHub(1);
   if (unlockedStage >= 2) document.getElementById("step2").onclick = () => renderGameHub(2);
@@ -1528,7 +1661,7 @@ function renderGameHub(stage) {
 }
 
 // ------------------------------------------
-// LEVEL 1: TEMBAK HATINYA (59 DETIK, TARGET 30)
+// LEVEL 1: SPACE SHOOTER — TEMBAK HATINYA
 // ------------------------------------------
 function initLevel1Shooter() {
   const TARGET_SCORE = 30;
@@ -1574,6 +1707,12 @@ function initLevel1Shooter() {
   const targets = [];
   const popTexts = [];
 
+  function fireBullet() {
+    if (gameOver) return;
+    bullets.push({ x: playerX, y: canvas.height - 42 });
+    SFX.shoot();
+  }
+
   function setPlayerFromEvent(e) {
     if (gameOver) return;
     const rect = canvas.getBoundingClientRect();
@@ -1585,7 +1724,7 @@ function initLevel1Shooter() {
   canvas.addEventListener("pointermove", setPlayerFromEvent);
   canvas.addEventListener("pointerdown", (e) => {
     setPlayerFromEvent(e);
-    if (!gameOver) bullets.push({ x: playerX, y: canvas.height - 42 });
+    fireBullet();
   });
 
   function finishLevel1(won) {
@@ -1595,6 +1734,7 @@ function initLevel1Shooter() {
 
     if (won) {
       unlockedStage = Math.max(unlockedStage, 2);
+      SFX.winLevel();
       overlayEl.innerHTML = `
         <h3>Yeay, Targetnya Tercapai. Pacarku Keren!</h3>
         <p>Skor kamu <b>${score}</b>! Siap ga sayang lanjut ke Level 2?</p>
@@ -1606,6 +1746,7 @@ function initLevel1Shooter() {
       document.getElementById("retryLv1").onclick = () => initLevel1Shooter();
       document.getElementById("nextLv2").onclick = () => renderGameHub(2);
     } else {
+      SFX.loseLevel();
       overlayEl.innerHTML = `
         <h3>Yah, waktunya habis :(</h3>
         <p>Skor ${score} / ${TARGET_SCORE}. Ayo gesernya lebih lincah, sayang!</p>
@@ -1632,7 +1773,9 @@ function initLevel1Shooter() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     shootTimer++;
-    if (shootTimer % 16 === 0) bullets.push({ x: playerX, y: canvas.height - 42 });
+    if (shootTimer % 18 === 0) {
+      bullets.push({ x: playerX, y: canvas.height - 42 });
+    }
 
     spawnCounter++;
     if (spawnCounter % 42 === 0) {
@@ -1675,6 +1818,7 @@ function initLevel1Shooter() {
       if (hit) {
         score++;
         scoreEl.textContent = score;
+        SFX.hitHeart();
         popTexts.push({
           x: Math.max(75, Math.min(canvas.width - 75, t.x)),
           y: t.y,
@@ -1715,7 +1859,7 @@ function initLevel1Shooter() {
 }
 
 // ------------------------------------------
-// LEVEL 2: SERET KATA
+// LEVEL 2: WORD SEARCH — SERET KATA
 // ------------------------------------------
 const WORD_SEARCH_SETS = [
   {
@@ -1871,6 +2015,7 @@ function initLevel2WordSearch(forcedSetIdx = null) {
     selecting = true;
     startCell = { r: Number(target.dataset.r), c: Number(target.dataset.c) };
     currentSelection = [`${startCell.r},${startCell.c}`];
+    SFX.selectTick();
     updateSelectingVisuals();
   });
 
@@ -1879,7 +2024,9 @@ function initLevel2WordSearch(forcedSetIdx = null) {
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const cell = el ? el.closest(".ws-cell") : null;
     if (!cell) return;
+    const prevLen = currentSelection.length;
     currentSelection = computeLineSelection(startCell.r, startCell.c, Number(cell.dataset.r), Number(cell.dataset.c));
+    if (currentSelection.length !== prevLen) SFX.selectTick();
     updateSelectingVisuals();
   };
 
@@ -1906,6 +2053,7 @@ function initLevel2WordSearch(forcedSetIdx = null) {
 
       if (foundWords.size === targetWords.length) {
         unlockedStage = Math.max(unlockedStage, 3);
+        SFX.winLevel();
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
         document.getElementById("wsWinBox").innerHTML = `
@@ -1913,6 +2061,8 @@ function initLevel2WordSearch(forcedSetIdx = null) {
           <button type="button" class="small-button" id="goLv3Btn">Lanjut Level 3 (Final Stage) →</button>
         `;
         document.getElementById("goLv3Btn").onclick = () => renderGameHub(3);
+      } else {
+        SFX.wordFound();
       }
     }
 
@@ -1926,7 +2076,7 @@ function initLevel2WordSearch(forcedSetIdx = null) {
 }
 
 // ------------------------------------------
-// LEVEL 3: 13x13 RETRO MAZE
+// LEVEL 3: RETRO MAZE — 13x13 LABIRIN
 // ------------------------------------------
 function initLevel3Maze() {
   const container = document.getElementById("gameContainer");
@@ -2052,6 +2202,7 @@ function initLevel3Maze() {
 
   function triggerHint() {
     if (won) return;
+    SFX.hint();
     const remaining = hearts.filter(h => !h.taken);
     const target = remaining.length > 0 ? remaining[0] : goal;
     const path = findShortestPath(player, target);
@@ -2100,6 +2251,7 @@ function initLevel3Maze() {
       nc < 0 || nc >= baseMaze[0].length ||
       baseMaze[nr][nc] === 1
     ) {
+      SFX.bumpWall();
       return;
     }
 
@@ -2108,19 +2260,26 @@ function initLevel3Maze() {
     hintCells.clear();
 
     const foundH = hearts.find(h => !h.taken && h.r === nr && h.c === nc);
-    if (foundH) foundH.taken = true;
+    if (foundH) {
+      foundH.taken = true;
+      SFX.collectHeart();
+    } else {
+      SFX.step();
+    }
 
     renderMaze();
 
     const collected = hearts.filter(h => h.taken).length;
     if (nr === goal.r && nc === goal.c) {
       if (collected < hearts.length) {
+        SFX.bumpWall();
         document.getElementById("mazeWinBox").innerHTML = `
           <p style="font-size:13px; font-weight:700; color:#5d7860;">Ambil semua ${hearts.length} 💚 dulu sebelum masuk rumah ya! (Tekan A buat lihat arah)</p>
         `;
       } else {
         won = true;
         unlockedStage = 4;
+        SFX.victoryFanfare();
         if (mazeKeyListener) {
           window.removeEventListener("keydown", mazeKeyListener);
           mazeKeyListener = null;
@@ -2155,7 +2314,10 @@ function initLevel3Maze() {
   document.getElementById("btnLeft").onclick = () => movePlayer(0, -1);
   document.getElementById("btnRight").onclick = () => movePlayer(0, 1);
   document.getElementById("btnA").onclick = () => triggerHint();
-  document.getElementById("btnB").onclick = () => initLevel3Maze();
+  document.getElementById("btnB").onclick = () => {
+    SFX.selectTick();
+    initLevel3Maze();
+  };
   window.addEventListener("keydown", mazeKeyListener);
 
   renderMaze();
@@ -2193,6 +2355,7 @@ function renderFinalAward() {
   `;
 
   document.getElementById("celebrateAwardBtn").onclick = () => {
+    SFX.victoryFanfare();
     for (let i = 0; i < 16; i++) setTimeout(makeFloatingHeart, i * 65);
   };
 }
