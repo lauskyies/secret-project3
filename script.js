@@ -296,7 +296,7 @@ function renderLoveMeFlowerPage() {
           Yey…. silahkan ambil rewardnya ya, sayang 🤍
         </p>
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" class="small-button" id="goLilyBouquetRewardBtn">💐 Ambil Reward Buket Lili</button>
+          <button type="button" class="small-button" id="goScrollBouquetRewardBtn">💐 Ambil Reward Buket Scroll</button>
           <button type="button" class="small-button alt" id="replayLilyBtn">↻ Bunga Baru</button>
         </div>
       </div>
@@ -337,14 +337,12 @@ function startSmoothDaisyLoveMeNot() {
     phase: i * 0.85
   }));
 
-  // Awan lembut berlapis
   const clouds = [
     { x: 45,  y: 78,  scale: 0.78, speed: 6.5,  layer: 0 },
     { x: 225, y: 106, scale: 0.62, speed: 4.5,  layer: 0 },
     { x: 130, y: 64,  scale: 0.92, speed: 9.0,  layer: 1 }
   ];
 
-  // Rumput alami (rumpun & helai tipis)
   const grassTufts = Array.from({ length: 28 }, (_, i) => ({
     x: 10 + ((i * 12.2) % (w - 20)),
     hScale: 0.75 + ((i * 7) % 6) * 0.11,
@@ -426,7 +424,6 @@ function startSmoothDaisyLoveMeNot() {
     const removed = petals.splice(idx, 1)[0];
     pluckedCount++;
 
-    // Ganjil = "LOVES ME", Genap = "LOVES ME NOT" (9 kelopak -> berakhir di "LOVES ME")
     topPhrase = pluckedCount % 2 === 1 ? "LOVES ME" : "LOVES ME NOT";
 
     fallingPetals.push({
@@ -479,8 +476,8 @@ function startSmoothDaisyLoveMeNot() {
   featureContent.querySelectorAll("#replayLilyBtn").forEach(btn => {
     btn.onclick = () => resetFlower();
   });
-  document.getElementById("goLilyBouquetRewardBtn").onclick = () => {
-    renderWhiteLilyBouquetReward();
+  document.getElementById("goScrollBouquetRewardBtn").onclick = () => {
+    renderScrollBouquetReward();
   };
 
   function drawSoftCloud(cx, cy, scale, theme) {
@@ -497,7 +494,6 @@ function startSmoothDaisyLoveMeNot() {
     ctx.roundRect(-24, 2, 54, 16, 8);
     ctx.fill();
 
-    // Bayangan bawah awan yang halus
     ctx.fillStyle = theme.cloudShadow;
     ctx.beginPath();
     ctx.roundRect(-20, 11, 46, 7, 4);
@@ -507,7 +503,6 @@ function startSmoothDaisyLoveMeNot() {
   }
 
   function drawRealisticScenery(t, theme) {
-    // 1. Langit gradasi lembut
     const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.78);
     skyGrad.addColorStop(0, theme.skyTop);
     skyGrad.addColorStop(0.55, theme.skyMid);
@@ -515,7 +510,6 @@ function startSmoothDaisyLoveMeNot() {
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // 2. Bintang halus (malam / senja tipis)
     if (theme.starAlpha > 0.02) {
       stars.forEach(st => {
         const tw = 0.35 + 0.65 * Math.sin(t * 2.1 + st.phase);
@@ -526,7 +520,6 @@ function startSmoothDaisyLoveMeNot() {
       });
     }
 
-    // 3. Matahari atau Bulan
     const orbX = w * 0.80;
     const orbY = h * 0.19;
     const orbR = theme.celestial === "moon" ? 17 : 19;
@@ -548,13 +541,11 @@ function startSmoothDaisyLoveMeNot() {
     ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
     ctx.fill();
 
-    // 4. Awan lapisan belakang
     clouds.filter(c => c.layer === 0).forEach(c => {
       const xPos = (((c.x + t * c.speed) % (w + 110)) + (w + 110)) % (w + 110) - 55;
       drawSoftCloud(xPos, c.y, c.scale, theme);
     });
 
-    // 5. Pegunungan jauh (puncak gunung landai berlapis, bukan batu lancip)
     ctx.fillStyle = theme.mtnBack;
     ctx.beginPath();
     ctx.moveTo(0, h * 0.72);
@@ -566,7 +557,6 @@ function startSmoothDaisyLoveMeNot() {
     ctx.closePath();
     ctx.fill();
 
-    // 6. Bukit/pegunungan menengah dengan kabut tipis di kaki bukit
     const mtnMidGrad = ctx.createLinearGradient(0, h * 0.64, 0, h * 0.78);
     mtnMidGrad.addColorStop(0, theme.mtnMid);
     mtnMidGrad.addColorStop(1, theme.skyBot);
@@ -580,13 +570,11 @@ function startSmoothDaisyLoveMeNot() {
     ctx.closePath();
     ctx.fill();
 
-    // 7. Awan lapisan depan
     clouds.filter(c => c.layer === 1).forEach(c => {
       const xPos = (((c.x + t * c.speed) % (w + 110)) + (w + 110)) % (w + 110) - 55;
       drawSoftCloud(xPos, c.y, c.scale, theme);
     });
 
-    // 8. Tanah & padang rumput halus
     const grassGrad = ctx.createLinearGradient(0, h * 0.75, 0, h);
     grassGrad.addColorStop(0, theme.grassLight);
     grassGrad.addColorStop(1, theme.grassDark);
@@ -599,7 +587,6 @@ function startSmoothDaisyLoveMeNot() {
     ctx.closePath();
     ctx.fill();
 
-    // Helai-helai rumput alami bergoyang pelan
     ctx.strokeStyle = theme.grassLight;
     ctx.lineCap = "round";
     grassTufts.forEach(gt => {
@@ -787,7 +774,6 @@ function startSmoothDaisyLoveMeNot() {
       drawDaisyPetal(flowerCX, flowerCY, p.angle, p.length, p.width, flowerScale, 1);
     });
 
-    // Kelopak jatuh melayang pelan
     for (let i = fallingPetals.length - 1; i >= 0; i--) {
       const fp = fallingPetals[i];
       fp.driftPhase += 0.055;
@@ -805,7 +791,6 @@ function startSmoothDaisyLoveMeNot() {
 
     drawDaisySeedCenter(flowerCX, flowerCY, CENTER_RADIUS * flowerScale);
 
-    // Hati-hati kecil naik saat semua kelopak tercabut
     for (let i = floatingHearts.length - 1; i >= 0; i--) {
       const fh = floatingHearts[i];
       if (fh.delay > 0) {
@@ -823,7 +808,6 @@ function startSmoothDaisyLoveMeNot() {
       drawMiniHeart(fh.x, fh.y, fh.size, fh.alpha);
     }
 
-    // Teks besar "LOVES ME" / "LOVES ME NOT" di bagian atas
     if (topPhrase) {
       ctx.save();
       ctx.font = "900 28px 'Fredoka', sans-serif";
@@ -852,233 +836,256 @@ function startSmoothDaisyLoveMeNot() {
 }
 
 // ==========================================
-// REWARD: TUMBUH DARI BIBIT -> BUKET BUNGA LILI PUTIH
+// REWARD: BUKET BUNGA KARAKTER / SCROLL INTERAKTIF
 // ==========================================
-function renderWhiteLilyBouquetReward() {
+function renderScrollBouquetReward() {
   clearRunningTimers();
 
   featureContent.innerHTML = `
-    <p class="eyebrow" style="display:table; margin: 0 auto 8px;">special flower reward</p>
-    <h1 class="feature-title">White Lilies Bouquet 🤍</h1>
-    <p class="feature-subtitle">Tumbuh dari bibit kecil sampai jadi buket bunga lili putih buat kamu.</p>
+    <p class="eyebrow" style="display:table; margin: 0 auto 8px;">special scroll reward</p>
+    <h1 class="feature-title">Scroll Bouquet For You 💐</h1>
+    <p class="feature-subtitle">Geser / scroll ke bawah atau usap di dalam layar buat munculin buketnya!</p>
     <div class="garden-box">
-      <canvas id="bouquetCanvas" style="width:100%; max-width:360px; aspect-ratio:360/400; border-radius:18px; border:2px solid #2d5229; display:block; margin:0 auto; background:linear-gradient(180deg, #f5fbf3 0%, #e1f1dd 100%); box-shadow:0 8px 20px rgba(35,59,39,0.12);"></canvas>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <span style="font-size:12.5px; font-weight:700; color:#233b27; background:#eef8ec; border:1.5px solid #3a6635; border-radius:999px; padding:4px 12px;">
+          Terbuka: <span id="scrollPctLabel">0%</span>
+        </span>
+        <span id="scrollHintTag" style="font-size:12px; font-weight:700; color:#3a6635;">
+          ↓ Geser / Scroll ke bawah
+        </span>
+      </div>
+
+      <canvas id="scrollBouquetCanvas" style="width:100%; max-width:350px; aspect-ratio:350/450; border-radius:18px; border:2px solid #233b27; display:block; margin:0 auto; cursor:grab; touch-action:none; box-shadow:0 8px 22px rgba(20, 26, 62, 0.25);"></canvas>
+
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
         <button type="button" class="small-button alt" id="backToDaisyBtn">← Kembali ke Daisy</button>
-        <button type="button" class="small-button" id="replayBouquetBtn">🌱 Ulangi Tumbuh</button>
+        <button type="button" class="small-button alt" id="resetScrollBouquetBtn">↻ Ulangi dari Awal</button>
+        <button type="button" class="small-button" id="revealAllBouquetBtn">✨ Buka Semua</button>
       </div>
     </div>`;
 
   document.getElementById("backToDaisyBtn").onclick = () => renderLoveMeFlowerPage();
-  startWhiteLilyBouquetGrowth();
+  startInteractiveScrollBouquet();
 }
 
-function startWhiteLilyBouquetGrowth() {
-  const canvas = document.getElementById("bouquetCanvas");
+function startInteractiveScrollBouquet() {
+  const canvas = document.getElementById("scrollBouquetCanvas");
   if (!canvas) return;
-  const { ctx, w, h } = setupHiDPICanvas(canvas, 360, 400);
+  const { ctx, w, h } = setupHiDPICanvas(canvas, 350, 450);
 
-  let startTime = performance.now();
-  const DURATION = 6.2;
+  // Grid buket bunga karakter warna-warni berbalut kertas krem & pita merah
+  // "." = kosong, "Y" = kuning, "P" = ungu/pink muda, "M" = magenta/pink tua,
+  // "W" = kertas buket krem, "R" = pita merah
+  const bouquetArt = [
+    "..............YYYYYYYY..............",
+    "...........YYYYPPPPPPYYYY...........",
+    ".........YYPPPPPMMMMMMPPPPYY........",
+    ".......YYPPPMMMMMMMMMMMMMPPPYY......",
+    "......YPPPMMMMMMMMMMMMMMMMMPPPY.....",
+    ".....YPPPMMMMMMYYYYYYMMMMMMPPPY.....",
+    "....YPPPMMMMMYYYYYYYYYYMMMMMPPPY....",
+    "...YPPPMMMMMYYYYPPPPYYYYMMMMMPPPY...",
+    "...YPPPMMMMMYYYYPPPPYYYYMMMMMPPPY...",
+    "....YPPPMMMMMYYYYYYYYYYMMMMMPPPY....",
+    ".....YPPPMMMMMMMMMMMMMMMMMMPPPY.....",
+    ".......YYPPPMMMMMMMMMMMMMPPPYY......",
+    ".........WWWWWWWWWWWWWWWWWWWW.......",
+    "..........WWWWWWWWWWWWWWWWWW........",
+    "...........WWWWWWWWWWWWWWWW.........",
+    "............WWWWWWWWWWWWWW..........",
+    ".............WWWRRRRRRRRWW..........",
+    ".............WWWRRRRRRRRWW..........",
+    "..............WWWWWWWWWWWW..........",
+    "...............WWWWWWWWWW...........",
+    "................WWWWWWWW............",
+    ".................WWWWWW.............",
+    "..................WWWW.............."
+  ];
 
-  document.getElementById("replayBouquetBtn").onclick = () => {
-    startTime = performance.now();
+  const colorMap = {
+    Y: "#ffe047",
+    P: "#c98bff",
+    M: "#ff66c4",
+    W: "#f5deb3",
+    R: "#ff3b5c"
   };
 
-  function easeOut(x) {
-    const t = Math.max(0, Math.min(1, x));
-    return 1 - Math.pow(1 - t, 3);
+  const charSet = ["+", "*", "#", "%", "@", "~", "=", "^"];
+
+  let revealProgress = 0; // 0.0 -> 1.0
+  let dragging = false;
+  let lastPointerY = 0;
+
+  const pctLabel = document.getElementById("scrollPctLabel");
+  const hintTag = document.getElementById("scrollHintTag");
+
+  const stars = Array.from({ length: 55 }, (_, i) => ({
+    x: ((i * 67) % (w - 16)) + 8,
+    y: ((i * 53) % (h - 16)) + 8,
+    r: i % 5 === 0 ? 1.8 : 1.1,
+    phase: i * 0.7
+  }));
+
+  const hearts = Array.from({ length: 24 }, (_, i) => ({
+    x: ((i * 43) % (w - 24)) + 12,
+    y: ((i * 61) % (h - 24)) + 12,
+    size: 7 + (i % 4) * 2.2,
+    speed: 14 + (i % 5) * 4.5,
+    phase: i * 0.9
+  }));
+
+  function setProgress(val) {
+    revealProgress = Math.max(0, Math.min(1, val));
+    if (pctLabel) pctLabel.textContent = `${Math.round(revealProgress * 100)}%`;
+    if (hintTag) {
+      if (revealProgress >= 0.99) {
+        hintTag.textContent = "💖 Buket terbuka penuh!";
+      } else {
+        hintTag.textContent = "↓ Geser / Scroll ke bawah";
+      }
+    }
   }
 
-  function easeBack(x) {
-    const t = Math.max(0, Math.min(1, x));
-    const c1 = 1.25;
-    const c3 = c1 + 1;
-    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-  }
+  // Support wheel (scroll mouse/trackpad) di dalam canvas
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    setProgress(revealProgress + e.deltaY * 0.0014);
+  }, { passive: false });
 
-  function drawWhiteLilyBloom(x, y, angle, scale, bloomProg, sway) {
-    if (bloomProg <= 0.01) return;
+  // Support drag / swipe sentuhan di HP & mouse
+  canvas.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    lastPointerY = e.clientY;
+    canvas.style.cursor = "grabbing";
+  });
+
+  const onPointerMove = (e) => {
+    if (!dragging || !document.body.contains(canvas)) return;
+    const dy = e.clientY - lastPointerY;
+    lastPointerY = e.clientY;
+    // Geser ke bawah (dy > 0) atau ke atas (dy < 0) keduanya memajukan progres biar gampang
+    setProgress(revealProgress + Math.abs(dy) * 0.0045 * (dy >= 0 ? 1 : 1));
+  };
+
+  const onPointerUp = () => {
+    dragging = false;
+    if (document.body.contains(canvas)) canvas.style.cursor = "grab";
+  };
+
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", onPointerUp);
+
+  document.getElementById("resetScrollBouquetBtn").onclick = () => {
+    setProgress(0);
+  };
+
+  document.getElementById("revealAllBouquetBtn").onclick = () => {
+    setProgress(1);
+    for (let k = 0; k < 10; k++) setTimeout(makeFloatingHeart, k * 60);
+  };
+
+  function drawTinyHeart(cx, cy, size, alpha) {
     ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle + sway);
-    ctx.scale(scale * bloomProg, scale * bloomProg);
-
-    ctx.shadowColor = "rgba(35, 59, 39, 0.16)";
-    ctx.shadowBlur = 6;
-    ctx.shadowOffsetY = 3;
-
-    for (let i = 0; i < 6; i++) {
-      ctx.save();
-      ctx.rotate((i * Math.PI) / 3);
-      const isBack = i % 2 === 1;
-      const pLen = isBack ? 34 : 39;
-      const pWid = isBack ? 11 : 13.5;
-
-      const grad = ctx.createLinearGradient(0, 0, 0, -pLen);
-      grad.addColorStop(0, "#cbe3c5");
-      grad.addColorStop(0.32, "#ffffff");
-      grad.addColorStop(1, "#f7fcf5");
-
-      ctx.fillStyle = grad;
-      ctx.strokeStyle = isBack ? "#5a9653" : "#2f5e2b";
-      ctx.lineWidth = 1.5;
-
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(-pWid, -pLen * 0.35, -pWid * 0.72, -pLen * 0.85, 0, -pLen);
-      ctx.bezierCurveTo(pWid * 0.72, -pLen * 0.85, pWid, -pLen * 0.35, 0, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.shadowColor = "transparent";
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    for (let s = -2; s <= 2; s++) {
-      ctx.strokeStyle = "#4d8746";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(0, -2);
-      ctx.quadraticCurveTo(s * 4, -12, s * 7, -19);
-      ctx.stroke();
-
-      ctx.fillStyle = "#e6a43e";
-      ctx.beginPath();
-      ctx.ellipse(s * 7, -20, 2.6, 1.5, s * 0.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
+    ctx.translate(cx, cy);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "#ff6b9d";
+    const s = size * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.75);
+    ctx.bezierCurveTo(-s * 1.3, -s * 0.15, -s * 0.75, -s * 1.15, 0, -s * 0.35);
+    ctx.bezierCurveTo(s * 0.75, -s * 1.15, s * 1.3, -s * 0.15, 0, s * 0.75);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 
-  function animate(now) {
-    const elapsed = (now - startTime) / 1000;
-    const p = Math.min(1, elapsed / DURATION);
-    const t = elapsed;
+  function render(now) {
+    const t = now / 1000;
 
-    ctx.clearRect(0, 0, w, h);
-
-    const glow = ctx.createRadialGradient(w / 2, h * 0.42, 15, w / 2, h * 0.42, 180);
-    glow.addColorStop(0, "rgba(255, 255, 255, 0.92)");
-    glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = glow;
+    // Background malam biru keunguan ala referensi
+    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+    bgGrad.addColorStop(0, "#1c2563");
+    bgGrad.addColorStop(0.55, "#2b2f7a");
+    bgGrad.addColorStop(1, "#3b2c75");
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    const cx = w / 2;
-    const groundY = h - 42;
-
-    ctx.fillStyle = "#bfe0b8";
-    ctx.beginPath();
-    ctx.ellipse(cx, groundY + 4, 110, 14, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    const seedProg = easeOut(p / 0.16);
-    if (seedProg > 0) {
-      ctx.save();
-      ctx.translate(cx, groundY + 1);
-      ctx.scale(seedProg, seedProg);
-      ctx.fillStyle = "#6e4c30";
+    // Bintang-bintang halus
+    stars.forEach(st => {
+      const tw = 0.3 + 0.7 * Math.sin(t * 2.2 + st.phase);
+      ctx.fillStyle = `rgba(255, 248, 220, ${(0.35 + tw * 0.55).toFixed(2)})`;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 10, 6.5, -0.25, 0, Math.PI * 2);
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
       ctx.fill();
+    });
+
+    // Hati-hati kecil berjatuhan pelan
+    hearts.forEach(ht => {
+      const yPos = (((ht.y + t * ht.speed) % (h + 24)) + (h + 24)) % (h + 24) - 12;
+      const xPos = ht.x + Math.sin(t * 1.4 + ht.phase) * 7;
+      drawTinyHeart(xPos, yPos, ht.size, 0.78);
+    });
+
+    // Gambar grid buket karakter sesuai revealProgress
+    const totalRows = bouquetArt.length;
+    const cols = bouquetArt[0].length;
+    const cellW = 8.8;
+    const cellH = 11.2;
+    const startX = (w - cols * cellW) / 2;
+    const startY = 58;
+
+    const exactRowsShown = revealProgress * totalRows;
+    const fullRows = Math.floor(exactRowsShown);
+    const partialRowFrac = exactRowsShown - fullRows;
+
+    ctx.font = "bold 10.5px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for (let r = 0; r < totalRows; r++) {
+      if (r > fullRows) break;
+      const rowAlpha = r < fullRows ? 1 : Math.max(0.15, partialRowFrac);
+      const rowStr = bouquetArt[r];
+
+      for (let c = 0; c < cols; c++) {
+        const chCode = rowStr[c];
+        if (chCode === "." || !colorMap[chCode]) continue;
+
+        const glyph = charSet[(r * 7 + c * 3 + Math.floor(t * 3)) % charSet.length];
+        const px = startX + c * cellW + cellW / 2;
+        const py = startY + r * cellH + cellH / 2;
+
+        ctx.save();
+        ctx.globalAlpha = rowAlpha;
+        ctx.fillStyle = colorMap[chCode];
+        ctx.fillText(glyph, px, py);
+        ctx.restore();
+      }
+    }
+
+    // Petunjuk "scroll ↓" di bawah saat belum terbuka penuh
+    if (revealProgress < 0.98) {
+      const bounceY = Math.sin(t * 4) * 3;
+      ctx.save();
+      ctx.font = "bold 13px monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(235, 240, 255, 0.88)";
+      ctx.fillText("scroll ↓", w / 2, h - 26 + bounceY);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.font = "bold 13px 'Fredoka', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd6e7";
+      ctx.fillText("For You, Sayang ♡", w / 2, h - 24);
       ctx.restore();
     }
 
-    const stemProg = easeOut((p - 0.14) / 0.28);
-    const bloomProg = easeBack((p - 0.36) / 0.34);
-    const wrapProg = easeBack((p - 0.66) / 0.34);
-
-    const bouquetTieY = groundY - 68;
-    const stems = [
-      { endX: cx - 64, endY: 162, tilt: -0.42, scale: 0.84, phase: 0.4 },
-      { endX: cx - 32, endY: 122, tilt: -0.21, scale: 0.94, phase: 1.1 },
-      { endX: cx,      endY: 96,  tilt: 0.0,   scale: 1.02, phase: 1.8 },
-      { endX: cx + 32, endY: 122, tilt: 0.21,  scale: 0.94, phase: 2.5 },
-      { endX: cx + 64, endY: 162, tilt: 0.42,  scale: 0.84, phase: 3.2 }
-    ];
-
-    if (stemProg > 0) {
-      stems.forEach(st => {
-        const sway = Math.sin(t * 1.4 + st.phase) * 0.03 * stemProg;
-        const curX = cx + (st.endX - cx) * stemProg;
-        const curY = groundY - (groundY - st.endY) * stemProg;
-        const ctrlX = (cx + curX) * 0.5 + (st.endX - cx) * 0.14;
-        const ctrlY = (bouquetTieY + curY) * 0.5;
-
-        ctx.strokeStyle = "#346e32";
-        ctx.lineWidth = 4.5;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(cx, groundY - 4);
-        ctx.quadraticCurveTo(ctrlX, ctrlY, curX, curY);
-        ctx.stroke();
-
-        if (stemProg > 0.45) {
-          const leafS = easeBack((stemProg - 0.45) / 0.55);
-          ctx.save();
-          ctx.translate(ctrlX, ctrlY);
-          ctx.rotate(st.tilt + (st.tilt < 0 ? -0.45 : 0.45));
-          ctx.scale(leafS, leafS);
-          const lGrad = ctx.createLinearGradient(-16, 0, 16, 0);
-          lGrad.addColorStop(0, "#3a7837");
-          lGrad.addColorStop(1, "#74c760");
-          ctx.fillStyle = lGrad;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 17, 6.8, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        if (bloomProg > 0) {
-          drawWhiteLilyBloom(curX, curY, st.tilt, st.scale, bloomProg, sway);
-        }
-      });
-    }
-
-    if (wrapProg > 0) {
-      ctx.save();
-      ctx.translate(cx, bouquetTieY);
-      ctx.scale(wrapProg, wrapProg);
-
-      const paperGrad = ctx.createLinearGradient(-64, -22, 64, 52);
-      paperGrad.addColorStop(0, "#ffffff");
-      paperGrad.addColorStop(1, "#cfe8ca");
-      ctx.fillStyle = paperGrad;
-      ctx.strokeStyle = "#2f5e2b";
-      ctx.lineWidth = 2;
-
-      ctx.beginPath();
-      ctx.moveTo(-64, -20);
-      ctx.quadraticCurveTo(0, -10, 64, -20);
-      ctx.quadraticCurveTo(44, 24, 22, 48);
-      ctx.quadraticCurveTo(0, 54, -22, 48);
-      ctx.quadraticCurveTo(-44, 24, -64, -20);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#4d8746";
-      ctx.strokeStyle = "#264d23";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.roundRect(-24, -25, 48, 10, 5);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.ellipse(-29, -20, 9.5, 5, -0.28, 0, Math.PI * 2);
-      ctx.ellipse(29, -20, 9.5, 5, 0.28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    activeAnimationId = requestAnimationFrame(animate);
+    activeAnimationId = requestAnimationFrame(render);
   }
 
-  activeAnimationId = requestAnimationFrame(animate);
+  setProgress(0);
+  activeAnimationId = requestAnimationFrame(render);
 }
 
 // ==========================================
