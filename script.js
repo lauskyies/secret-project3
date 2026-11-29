@@ -32,7 +32,6 @@ function clearRunningTimers() {
   }
 }
 
-// Transisi halus Fade Out -> Fade In
 function showScreen(name) {
   clearRunningTimers();
 
@@ -102,9 +101,60 @@ while (reasons.length < 100) {
   reasons.push(`Reason #${reasons.length + 1} why I love you so much 🌿♡`);
 }
 
+// ==========================================
+// 3. EDIT 5 TOP LAGU DI SINI (NO. 1 PALING TOP & PALING GEDE)
+// ==========================================
+const topSongs = [
+  {
+    rank: 1,
+    isTopOne: true,
+    title: "[Judul Lagu Paling Top #1]",
+    artist: "[Nama Penyanyi]",
+    cover: "song-cover-1.jpg",
+    audio: "our-song-1.mp3",
+    note: "lagu ini bener-bener ngingetin aku sama pacarku"
+  },
+  {
+    rank: 2,
+    isTopOne: false,
+    title: "[Judul Lagu #2]",
+    artist: "[Nama Penyanyi]",
+    cover: "song-cover-2.jpg",
+    audio: "our-song-2.mp3",
+    note: "Bikin keingat senyum kamu pas lagi santai."
+  },
+  {
+    rank: 3,
+    isTopOne: false,
+    title: "[Judul Lagu #3]",
+    artist: "[Nama Penyanyi]",
+    cover: "song-cover-3.jpg",
+    audio: "our-song-3.mp3",
+    note: "Sering aku puter pas lagi kangen berat."
+  },
+  {
+    rank: 4,
+    isTopOne: false,
+    title: "[Judul Lagu #4]",
+    artist: "[Nama Penyanyi]",
+    cover: "song-cover-4.jpg",
+    audio: "our-song-4.mp3",
+    note: "Vibe-nya hangat banget, persis kayak kamu."
+  },
+  {
+    rank: 5,
+    isTopOne: false,
+    title: "[Judul Lagu #5]",
+    artist: "[Nama Penyanyi]",
+    cover: "song-cover-5.jpg",
+    audio: "our-song-5.mp3",
+    note: "Lagu penutup yang selalu bikin hati adem."
+  }
+];
+
 let reasonIndex = 0;
 let lovedReasons = new Set();
-let unlockedStage = 1; // 1 = Lv.1, 2 = Lv.2, 3 = Lv.3, 4 = Best Girlfriend Award
+let unlockedStage = 1;
 let wsSessionRotated = false;
 let sfxEnabled = true;
 
@@ -205,6 +255,42 @@ const SFX = (() => {
   };
 })();
 
+// ==========================================
+// EMOJI SPRINKLE BURST
+// ==========================================
+function spawnEmojiSprinkle(count = 28) {
+  const emojis = ["✨", "💖", "💚", "🌸", "🎉", "⭐", "🤍"];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("span");
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.position = "fixed";
+    el.style.left = (10 + Math.random() * 80) + "vw";
+    el.style.top = (15 + Math.random() * 55) + "vh";
+    el.style.fontSize = (18 + Math.random() * 16) + "px";
+    el.style.pointerEvents = "none";
+    el.style.zIndex = "9999";
+    el.style.userSelect = "none";
+    el.style.transition = "transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.15s ease-out";
+    el.style.transform = "translate(0px, 0px) scale(0.5) rotate(0deg)";
+    el.style.opacity = "1";
+
+    document.body.appendChild(el);
+
+    const dx = (Math.random() - 0.5) * 140;
+    const dy = -55 - Math.random() * 110;
+    const rot = (Math.random() - 0.5) * 140;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        el.style.transform = `translate(${dx}px, ${dy}px) scale(1.15) rotate(${rot}deg)`;
+        el.style.opacity = "0";
+      });
+    });
+
+    setTimeout(() => el.remove(), 1250);
+  }
+}
+
 function openFeature(feature) {
   showScreen("feature");
 
@@ -215,43 +301,234 @@ function openFeature(feature) {
     featureContent.classList.add("fade-panel");
 
     if (feature === "letter") {
-      featureContent.innerHTML = `
-        <h1 class="feature-title">A letter for you 💌</h1>
-        <p class="feature-subtitle">Some words written straight from my heart.</p>
-        <div class="letter-paper">${escapeHTML(letter)}</div>`;
+      renderScrollLoveLetter();
     } else if (feature === "flowers") {
       renderLoveMeFlowerPage();
     } else if (feature === "reasons") {
       reasonIndex = 0;
       renderReason(false);
     } else if (feature === "music") {
-      featureContent.innerHTML = `
-        <h1 class="feature-title">A song for you 🎧</h1>
-        <p class="feature-subtitle">Press play — lagu ini kamu banget.</p>
-        <div class="music-box">
-          <div class="vinyl-disc" id="vinylDisc">
-            <img class="album-art" src="song-cover.jpg" alt="Song cover"
-                 onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect width=%22100%22 height=%22100%22 fill=%22%23cbe3c5%22/><text x=%2250%25%22 y=%2258%25%22 font-size=%2238%22 text-anchor=%22middle%22>🌿</text></svg>'">
-          </div>
-          <h2>[Judul Lagu Favorit Dia]</h2>
-          <p style="color:#5d7860; margin-top:4px;">[Nama Penyanyi]</p>
-          <audio id="songPlayer" controls preload="metadata">
-            <source src="our-song.mp3" type="audio/mpeg">
-            Browser kamu tidak mendukung pemutar audio.
-          </audio>
-        </div>`;
-
-      const player = document.getElementById("songPlayer");
-      const disc = document.getElementById("vinylDisc");
-      if (player && disc) {
-        player.addEventListener("play", () => disc.classList.add("spinning"));
-        player.addEventListener("pause", () => disc.classList.remove("spinning"));
-        player.addEventListener("ended", () => disc.classList.remove("spinning"));
-      }
+      renderTop5Songs();
     } else if (feature === "game") {
       renderGameHub(unlockedStage > 3 ? 4 : unlockedStage);
     }
   }, 260);
+}
+
+// ==========================================
+// 1. LOVE LETTER (DIGULUNG + PITA MERAH -> UNROLL)
+// ==========================================
+function renderScrollLoveLetter() {
+  featureContent.innerHTML = `
+    <h1 class="feature-title">A letter for you 💌</h1>
+    <p class="feature-subtitle">Tap pita merahnya buat ngebuka gulungan suratnya, sayang.</p>
+    <style>
+      .scroll-stage {
+        max-width: 440px;
+        margin: 14px auto 0;
+        position: relative;
+      }
+      .rolled-banner {
+        position: relative;
+        background: linear-gradient(180deg, #fffdf6 0%, #f4ebd2 55%, #e3d3ad 100%);
+        border: 2px solid #8c6d3f;
+        border-radius: 999px;
+        padding: 16px 24px;
+        box-shadow: 0 8px 20px rgba(35, 59, 39, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        user-select: none;
+        transition: transform 0.25s ease, opacity 0.35s ease;
+      }
+      .rolled-banner:hover {
+        transform: scale(1.02);
+      }
+      .rolled-banner.unrolled {
+        opacity: 0;
+        transform: translateY(-10px) scaleY(0.4);
+        pointer-events: none;
+        height: 0;
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
+        border: none;
+      }
+      .ribbon-wrap {
+        position: relative;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #e03a4d 0%, #b81d30 100%);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 7px 16px;
+        border-radius: 999px;
+        border: 2px solid #7d111e;
+        box-shadow: 0 4px 10px rgba(184, 29, 48, 0.32);
+      }
+      .ribbon-wrap::before,
+      .ribbon-wrap::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        width: 46px;
+        height: 10px;
+        background: linear-gradient(180deg, #ef475a 0%, #b81d30 100%);
+        border-top: 1.5px solid #7d111e;
+        border-bottom: 1.5px solid #7d111e;
+        transform: translateY(-50%);
+        z-index: -1;
+      }
+      .ribbon-wrap::before { right: 94%; }
+      .ribbon-wrap::after  { left: 94%; }
+
+      .unroll-paper {
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transform: translateY(-16px) scaleY(0.88);
+        transform-origin: top center;
+        transition: max-height 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 0.55s ease 0.15s,
+                    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .unroll-paper.open {
+        max-height: 1200px;
+        opacity: 1;
+        transform: translateY(0) scaleY(1);
+      }
+      .scroll-roller-top,
+      .scroll-roller-bottom {
+        height: 14px;
+        background: linear-gradient(180deg, #fffdf7 0%, #ebd9b3 60%, #cbb382 100%);
+        border: 1.5px solid #967849;
+        border-radius: 999px;
+        margin: 0 6px;
+        box-shadow: 0 3px 8px rgba(35, 59, 39, 0.12);
+      }
+    </style>
+
+    <div class="scroll-stage">
+      <div class="rolled-banner" id="rolledLetterTrigger" role="button" tabindex="0">
+        <span class="ribbon-wrap">🎀 Tap Pita Buat Buka Surat</span>
+      </div>
+
+      <div class="unroll-paper" id="unrolledLetterBox">
+        <div class="scroll-roller-top"></div>
+        <div class="letter-paper" style="margin-top:4px; margin-bottom:4px;">${escapeHTML(letter)}</div>
+        <div class="scroll-roller-bottom"></div>
+        <div style="text-align:center; margin-top:12px;">
+          <button type="button" class="small-button alt" id="rollAgainBtn">🎀 Gulung &amp; Ikat Lagi</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const trigger = document.getElementById("rolledLetterTrigger");
+  const paper = document.getElementById("unrolledLetterBox");
+  const rollAgainBtn = document.getElementById("rollAgainBtn");
+
+  function openScroll() {
+    SFX.wordFound();
+    trigger.classList.add("unrolled");
+    paper.classList.add("open");
+    spawnEmojiSprinkle(14);
+  }
+
+  trigger.addEventListener("click", openScroll);
+  rollAgainBtn.addEventListener("click", () => {
+    SFX.selectTick();
+    paper.classList.remove("open");
+    setTimeout(() => {
+      trigger.classList.remove("unrolled");
+    }, 280);
+  });
+}
+
+// ==========================================
+// 2. TOP 5 LAGU (#1 PALING GEDE + CATATAN SPESIAL)
+// ==========================================
+function renderTop5Songs() {
+  const cardsHTML = topSongs.map(song => {
+    const fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22><rect width=%22120%22 height=%22120%22 fill=%22%23cbe3c5%22/><text x=%2250%25%22 y=%2258%25%22 font-size=%2242%22 text-anchor=%22middle%22>${song.isTopOne ? "💚" : "🎵"}</text></svg>`;
+
+    if (song.isTopOne) {
+      return `
+        <div class="music-box" style="padding:22px 18px; border:2.5px solid #3a6635; background:linear-gradient(160deg, #f5fbf3 0%, #e4f4e0 100%); margin-bottom:14px;">
+          <div style="display:inline-block; background:#3a6635; color:#ffffff; font-size:11px; font-weight:700; padding:4px 12px; border-radius:999px; margin-bottom:10px; letter-spacing:0.06em;">
+            ★ TOP #1 FAVORITE
+          </div>
+          <div class="vinyl-disc" id="vinylDisc-${song.rank}" style="width:136px; height:136px; margin:0 auto 12px;">
+            <img class="album-art" src="${escapeHTML(song.cover)}" alt="${escapeHTML(song.title)}" onerror="this.src='${fallbackSvg}'">
+          </div>
+          <h2 style="font-size:21px; color:#233b27;">${escapeHTML(song.title)}</h2>
+          <p style="color:#5d7860; font-size:13.5px; margin-top:3px;">${escapeHTML(song.artist)}</p>
+          <p style="margin-top:8px; font-size:13px; font-weight:700; color:#2d5229; background:#ffffff; border:1.5px solid #9cc795; border-radius:12px; padding:8px 12px; display:inline-block;">
+            “${escapeHTML(song.note)}”
+          </p>
+          <audio id="songPlayer-${song.rank}" controls preload="metadata" style="margin-top:12px; width:100%;">
+            <source src="${escapeHTML(song.audio)}" type="audio/mpeg">
+            Browser kamu tidak mendukung pemutar audio.
+          </audio>
+        </div>
+      `;
+    }
+
+    return `
+      <div style="display:flex; gap:12px; align-items:center; background:#ffffff; border:1.5px solid #b6d6b0; border-radius:16px; padding:11px 13px; margin-bottom:10px; text-align:left;">
+        <div style="font-weight:700; font-size:13px; color:#3a6635; background:#eef8ec; border:1.5px solid #9cc795; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          #${song.rank}
+        </div>
+        <img src="${escapeHTML(song.cover)}" alt="${escapeHTML(song.title)}" onerror="this.src='${fallbackSvg}'"
+             style="width:52px; height:52px; border-radius:12px; object-fit:cover; border:1.5px solid #9cc795; flex-shrink:0;">
+        <div style="flex:1; min-width:0;">
+          <div style="font-weight:700; font-size:14.5px; color:#233b27;">${escapeHTML(song.title)}</div>
+          <div style="font-size:12px; color:#5d7860;">${escapeHTML(song.artist)}</div>
+          <div style="font-size:11.5px; color:#3a6635; margin-top:2px;">${escapeHTML(song.note)}</div>
+          <audio id="songPlayer-${song.rank}" controls preload="metadata" style="margin-top:7px; width:100%; height:32px;">
+            <source src="${escapeHTML(song.audio)}" type="audio/mpeg">
+          </audio>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  featureContent.innerHTML = `
+    <h1 class="feature-title">Top 5 songs for you 🎧</h1>
+    <p class="feature-subtitle">Lima lagu pilihan khusus buat kamu — yang paling atas paling spesial.</p>
+    <div style="max-width:440px; margin:0 auto;">
+      ${cardsHTML}
+    </div>
+  `;
+
+  topSongs.forEach(song => {
+    const player = document.getElementById(`songPlayer-${song.rank}`);
+    const disc = document.getElementById(`vinylDisc-${song.rank}`);
+    if (!player) return;
+
+    player.addEventListener("play", () => {
+      topSongs.forEach(other => {
+        if (other.rank !== song.rank) {
+          const otherPlayer = document.getElementById(`songPlayer-${other.rank}`);
+          const otherDisc = document.getElementById(`vinylDisc-${other.rank}`);
+          if (otherPlayer && !otherPlayer.paused) otherPlayer.pause();
+          if (otherDisc) otherDisc.classList.remove("spinning");
+        }
+      });
+      if (disc) disc.classList.add("spinning");
+    });
+
+    player.addEventListener("pause", () => {
+      if (disc) disc.classList.remove("spinning");
+    });
+    player.addEventListener("ended", () => {
+      if (disc) disc.classList.remove("spinning");
+    });
+  });
 }
 
 // ==========================================
@@ -366,13 +643,13 @@ function setupHiDPICanvas(canvas, logicalW, logicalH) {
 }
 
 // ==========================================
-// HALAMAN BUNGA "LOVE ME / LOVE ME NOT"
+// 3. HALAMAN BUNGA "a little garden for you"
 // ==========================================
 function renderLoveMeFlowerPage() {
   featureContent.innerHTML = `
-    <p class="eyebrow" style="display:table; margin: 0 auto 8px;">loves me, loves me not</p>
-    <h1 class="feature-title">Daisy For You 🌼</h1>
-    <p class="feature-subtitle">Tap kelopaknya satu-satu buat nyabut — berakhir di “Love me” ♡</p>
+    <p class="eyebrow" style="display:table; margin: 0 auto 8px;">a little garden for you</p>
+    <h1 class="feature-title">Every Petal Says I Love You 🌼</h1>
+    <p class="feature-subtitle">minta tolong ditap tap ya sayang kelopaknya</p>
     <div class="garden-box">
       <div style="margin-bottom:8px;">
         <span id="petalStatusBanner" style="font-weight:700; font-size:13.5px; color:#233b27; background:#eef8ec; border:2px solid #3a6635; border-radius:999px; padding:5px 14px; display:inline-block;">
@@ -382,14 +659,11 @@ function renderLoveMeFlowerPage() {
 
       <canvas id="lilyCanvas" style="width:100%; max-width:350px; aspect-ratio:350/440; border-radius:18px; border:2px solid #233b27; display:block; margin:0 auto; cursor:pointer; touch-action:manipulation; box-shadow:0 8px 22px rgba(35,59,39,0.16);"></canvas>
 
-      <div id="rewardClaimNotice" class="hidden" style="margin-top:12px; background:linear-gradient(135deg, #eef8ec 0%, #d9efd4 100%); border:2px solid #3a6635; border-radius:16px; padding:14px; text-align:center;">
-        <p style="font-weight:700; font-size:15px; color:#233b27; margin-bottom:10px;">
-          Yey…. silahkan ambil rewardnya ya, sayang 🤍
+      <div id="finalLoveNotif" class="hidden" style="margin-top:12px; background:linear-gradient(135deg, #eef8ec 0%, #d9efd4 100%); border:2px solid #3a6635; border-radius:16px; padding:14px; text-align:center;">
+        <p style="font-weight:800; font-size:16px; color:#233b27; margin-bottom:10px; letter-spacing:0.02em;">
+          I LOVEEEE YOU MOREEE, SAYANGGGG
         </p>
-        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" class="small-button" id="goScrollBouquetRewardBtn">💐 Ambil Reward Buket Scroll</button>
-          <button type="button" class="small-button alt" id="replayLilyBtn">↻ Bunga Baru</button>
-        </div>
+        <button type="button" class="small-button alt" id="replayLilyBtn">↻ Bunga Baru</button>
       </div>
 
       <div id="flowerActionRow" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
@@ -481,7 +755,7 @@ function startSmoothDaisyLoveMeNot() {
 
   function updateUI() {
     const banner = document.getElementById("petalStatusBanner");
-    const notice = document.getElementById("rewardClaimNotice");
+    const notif = document.getElementById("finalLoveNotif");
     const actionRow = document.getElementById("flowerActionRow");
 
     if (banner) {
@@ -492,12 +766,12 @@ function startSmoothDaisyLoveMeNot() {
       }
     }
 
-    if (notice && actionRow) {
+    if (notif && actionRow) {
       if (finishedAllPetals) {
-        notice.classList.remove("hidden");
+        notif.classList.remove("hidden");
         actionRow.classList.add("hidden");
       } else {
-        notice.classList.add("hidden");
+        notif.classList.add("hidden");
         actionRow.classList.remove("hidden");
       }
     }
@@ -537,6 +811,7 @@ function startSmoothDaisyLoveMeNot() {
       finishedAllPetals = true;
       SFX.winLevel();
       spawnCelebrationHearts();
+      spawnEmojiSprinkle(20);
       for (let k = 0; k < 12; k++) setTimeout(makeFloatingHeart, k * 55);
     }
 
@@ -569,9 +844,6 @@ function startSmoothDaisyLoveMeNot() {
   featureContent.querySelectorAll("#replayLilyBtn").forEach(btn => {
     btn.onclick = () => resetFlower();
   });
-  document.getElementById("goScrollBouquetRewardBtn").onclick = () => {
-    renderScrollBouquetReward();
-  };
 
   function drawSoftCloud(cx, cy, scale, theme) {
     ctx.save();
@@ -929,255 +1201,29 @@ function startSmoothDaisyLoveMeNot() {
 }
 
 // ==========================================
-// REWARD: BUKET BUNGA KARAKTER / SCROLL INTERAKTIF
+// 4. 100 REASONS + DAFTAR YANG DI-SAVE
 // ==========================================
-function renderScrollBouquetReward() {
-  clearRunningTimers();
+function renderSavedReasonsListHTML() {
+  const savedArr = Array.from(lovedReasons).sort((a, b) => a - b);
+  if (savedArr.length === 0) {
+    return `
+      <p style="font-size:12.5px; color:#5d7860; font-style:italic;">
+        Belum ada yang di-save nih—pencet tombol <b>♡ Save</b> kalau ada alasan yang bikin kamu senyum!
+      </p>
+    `;
+  }
 
-  featureContent.innerHTML = `
-    <p class="eyebrow" style="display:table; margin: 0 auto 8px;">special scroll reward</p>
-    <h1 class="feature-title">Scroll Bouquet For You 💐</h1>
-    <p class="feature-subtitle">Geser / scroll ke bawah atau usap di dalam layar buat munculin buketnya!</p>
-    <div class="garden-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-        <span style="font-size:12.5px; font-weight:700; color:#233b27; background:#eef8ec; border:1.5px solid #3a6635; border-radius:999px; padding:4px 12px;">
-          Terbuka: <span id="scrollPctLabel">0%</span>
-        </span>
-        <span id="scrollHintTag" style="font-size:12px; font-weight:700; color:#3a6635;">
-          ↓ Geser / Scroll ke bawah
-        </span>
-      </div>
-
-      <canvas id="scrollBouquetCanvas" style="width:100%; max-width:350px; aspect-ratio:350/450; border-radius:18px; border:2px solid #233b27; display:block; margin:0 auto; cursor:grab; touch-action:none; box-shadow:0 8px 22px rgba(20, 26, 62, 0.25);"></canvas>
-
-      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
-        <button type="button" class="small-button alt" id="backToDaisyBtn">← Kembali ke Daisy</button>
-        <button type="button" class="small-button alt" id="resetScrollBouquetBtn">↻ Ulangi dari Awal</button>
-        <button type="button" class="small-button" id="revealAllBouquetBtn">✨ Buka Semua</button>
-      </div>
-    </div>`;
-
-  document.getElementById("backToDaisyBtn").onclick = () => renderLoveMeFlowerPage();
-  startInteractiveScrollBouquet();
+  return `
+    <ul style="list-style:none; padding:0; margin:6px 0 0; display:flex; flex-direction:column; gap:7px; text-align:left;">
+      ${savedArr.map(idx => `
+        <li style="background:#f5fbf3; border:1.5px solid #b6d6b0; border-radius:12px; padding:9px 12px; font-size:13px; color:#233b27;">
+          <span style="font-weight:700; color:#3a6635;">#${idx + 1}</span> — “${escapeHTML(reasons[idx])}”
+        </li>
+      `).join("")}
+    </ul>
+  `;
 }
 
-function startInteractiveScrollBouquet() {
-  const canvas = document.getElementById("scrollBouquetCanvas");
-  if (!canvas) return;
-  const { ctx, w, h } = setupHiDPICanvas(canvas, 350, 450);
-
-  const bouquetArt = [
-    "..............YYYYYYYY..............",
-    "...........YYYYPPPPPPYYYY...........",
-    ".........YYPPPPPMMMMMMPPPPYY........",
-    ".......YYPPPMMMMMMMMMMMMMPPPYY......",
-    "......YPPPMMMMMMMMMMMMMMMMMPPPY.....",
-    ".....YPPPMMMMMMYYYYYYMMMMMMPPPY.....",
-    "....YPPPMMMMMYYYYYYYYYYMMMMMPPPY....",
-    "...YPPPMMMMMYYYYPPPPYYYYMMMMMPPPY...",
-    "...YPPPMMMMMYYYYPPPPYYYYMMMMMPPPY...",
-    "....YPPPMMMMMYYYYYYYYYYMMMMMPPPY....",
-    ".....YPPPMMMMMMMMMMMMMMMMMMPPPY.....",
-    ".......YYPPPMMMMMMMMMMMMMPPPYY......",
-    ".........WWWWWWWWWWWWWWWWWWWW.......",
-    "..........WWWWWWWWWWWWWWWWWW........",
-    "...........WWWWWWWWWWWWWWWW.........",
-    "............WWWWWWWWWWWWWW..........",
-    ".............WWWRRRRRRRRWW..........",
-    ".............WWWRRRRRRRRWW..........",
-    "..............WWWWWWWWWWWW..........",
-    "...............WWWWWWWWWW...........",
-    "................WWWWWWWW............",
-    ".................WWWWWW.............",
-    "..................WWWW.............."
-  ];
-
-  const colorMap = {
-    Y: "#ffe047",
-    P: "#c98bff",
-    M: "#ff66c4",
-    W: "#f5deb3",
-    R: "#ff3b5c"
-  };
-
-  const charSet = ["+", "*", "#", "%", "@", "~", "=", "^"];
-
-  let revealProgress = 0;
-  let dragging = false;
-  let lastPointerY = 0;
-  let completedSoundPlayed = false;
-
-  const pctLabel = document.getElementById("scrollPctLabel");
-  const hintTag = document.getElementById("scrollHintTag");
-
-  const stars = Array.from({ length: 55 }, (_, i) => ({
-    x: ((i * 67) % (w - 16)) + 8,
-    y: ((i * 53) % (h - 16)) + 8,
-    r: i % 5 === 0 ? 1.8 : 1.1,
-    phase: i * 0.7
-  }));
-
-  const hearts = Array.from({ length: 24 }, (_, i) => ({
-    x: ((i * 43) % (w - 24)) + 12,
-    y: ((i * 61) % (h - 24)) + 12,
-    size: 7 + (i % 4) * 2.2,
-    speed: 14 + (i % 5) * 4.5,
-    phase: i * 0.9
-  }));
-
-  function setProgress(val) {
-    revealProgress = Math.max(0, Math.min(1, val));
-    if (pctLabel) pctLabel.textContent = `${Math.round(revealProgress * 100)}%`;
-    if (revealProgress >= 0.99) {
-      if (hintTag) hintTag.textContent = "💖 Buket terbuka penuh!";
-      if (!completedSoundPlayed) {
-        completedSoundPlayed = true;
-        SFX.winLevel();
-      }
-    } else {
-      if (hintTag) hintTag.textContent = "↓ Geser / Scroll ke bawah";
-      if (revealProgress < 0.2) completedSoundPlayed = false;
-    }
-  }
-
-  canvas.addEventListener("wheel", (e) => {
-    e.preventDefault();
-    setProgress(revealProgress + e.deltaY * 0.0014);
-  }, { passive: false });
-
-  canvas.addEventListener("pointerdown", (e) => {
-    dragging = true;
-    lastPointerY = e.clientY;
-    canvas.style.cursor = "grabbing";
-  });
-
-  const onPointerMove = (e) => {
-    if (!dragging || !document.body.contains(canvas)) return;
-    const dy = e.clientY - lastPointerY;
-    lastPointerY = e.clientY;
-    setProgress(revealProgress + Math.abs(dy) * 0.0045);
-  };
-
-  const onPointerUp = () => {
-    dragging = false;
-    if (document.body.contains(canvas)) canvas.style.cursor = "grab";
-  };
-
-  window.addEventListener("pointermove", onPointerMove);
-  window.addEventListener("pointerup", onPointerUp);
-
-  document.getElementById("resetScrollBouquetBtn").onclick = () => {
-    completedSoundPlayed = false;
-    setProgress(0);
-  };
-
-  document.getElementById("revealAllBouquetBtn").onclick = () => {
-    setProgress(1);
-    for (let k = 0; k < 10; k++) setTimeout(makeFloatingHeart, k * 60);
-  };
-
-  function drawTinyHeart(cx, cy, size, alpha) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = "#ff6b9d";
-    const s = size * 0.5;
-    ctx.beginPath();
-    ctx.moveTo(0, s * 0.75);
-    ctx.bezierCurveTo(-s * 1.3, -s * 0.15, -s * 0.75, -s * 1.15, 0, -s * 0.35);
-    ctx.bezierCurveTo(s * 0.75, -s * 1.15, s * 1.3, -s * 0.15, 0, s * 0.75);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function render(now) {
-    const t = now / 1000;
-
-    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-    bgGrad.addColorStop(0, "#1c2563");
-    bgGrad.addColorStop(0.55, "#2b2f7a");
-    bgGrad.addColorStop(1, "#3b2c75");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, w, h);
-
-    stars.forEach(st => {
-      const tw = 0.3 + 0.7 * Math.sin(t * 2.2 + st.phase);
-      ctx.fillStyle = `rgba(255, 248, 220, ${(0.35 + tw * 0.55).toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    hearts.forEach(ht => {
-      const yPos = (((ht.y + t * ht.speed) % (h + 24)) + (h + 24)) % (h + 24) - 12;
-      const xPos = ht.x + Math.sin(t * 1.4 + ht.phase) * 7;
-      drawTinyHeart(xPos, yPos, ht.size, 0.78);
-    });
-
-    const totalRows = bouquetArt.length;
-    const cols = bouquetArt[0].length;
-    const cellW = 8.8;
-    const cellH = 11.2;
-    const startX = (w - cols * cellW) / 2;
-    const startY = 58;
-
-    const exactRowsShown = revealProgress * totalRows;
-    const fullRows = Math.floor(exactRowsShown);
-    const partialRowFrac = exactRowsShown - fullRows;
-
-    ctx.font = "bold 10.5px monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    for (let r = 0; r < totalRows; r++) {
-      if (r > fullRows) break;
-      const rowAlpha = r < fullRows ? 1 : Math.max(0.15, partialRowFrac);
-      const rowStr = bouquetArt[r];
-
-      for (let c = 0; c < cols; c++) {
-        const chCode = rowStr[c];
-        if (chCode === "." || !colorMap[chCode]) continue;
-
-        const glyph = charSet[(r * 7 + c * 3 + Math.floor(t * 3)) % charSet.length];
-        const px = startX + c * cellW + cellW / 2;
-        const py = startY + r * cellH + cellH / 2;
-
-        ctx.save();
-        ctx.globalAlpha = rowAlpha;
-        ctx.fillStyle = colorMap[chCode];
-        ctx.fillText(glyph, px, py);
-        ctx.restore();
-      }
-    }
-
-    if (revealProgress < 0.98) {
-      const bounceY = Math.sin(t * 4) * 3;
-      ctx.save();
-      ctx.font = "bold 13px monospace";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "rgba(235, 240, 255, 0.88)";
-      ctx.fillText("scroll ↓", w / 2, h - 26 + bounceY);
-      ctx.restore();
-    } else {
-      ctx.save();
-      ctx.font = "bold 13px 'Fredoka', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#ffd6e7";
-      ctx.fillText("For You, Sayang ♡", w / 2, h - 24);
-      ctx.restore();
-    }
-
-    activeAnimationId = requestAnimationFrame(render);
-  }
-
-  setProgress(0);
-  activeAnimationId = requestAnimationFrame(render);
-}
-
-// ==========================================
-// 100 REASONS
-// ==========================================
 function renderReason(animate = true) {
   const total = reasons.length;
   const pct = Math.round(((reasonIndex + 1) / total) * 100);
@@ -1186,7 +1232,7 @@ function renderReason(animate = true) {
   const buildHTML = () => {
     featureContent.innerHTML = `
       <h1 class="feature-title">100 reasons why I love you ♡</h1>
-      <p class="feature-subtitle">Little reminders of why you mean everything to me.</p>
+      <p class="feature-subtitle">even 100 reasons why i love you could never measure or put into words just how deeply i love you</p>
       <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
       <div class="reason-card" id="reasonCardBox">
         <div class="reason-top-row">
@@ -1201,6 +1247,14 @@ function renderReason(animate = true) {
         <button type="button" class="small-button alt" id="prevReason" ${reasonIndex === 0 ? "disabled" : ""}>← Prev</button>
         <button type="button" class="small-button alt" id="randReason">🎲 Random</button>
         <button type="button" class="small-button" id="nextReason">${reasonIndex === total - 1 ? "Start again ♡" : "Next →"}</button>
+      </div>
+      <div id="savedReasonsPanel" style="margin-top:16px; background:#ffffff; border:2px solid #9cc795; border-radius:16px; padding:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-weight:700; font-size:13.5px; color:#233b27;">
+            💚 Yang pacarku save (${lovedReasons.size})
+          </span>
+        </div>
+        <div id="savedReasonsItems">${renderSavedReasonsListHTML()}</div>
       </div>`;
 
     document.getElementById("favReasonBtn").addEventListener("click", () => {
@@ -1516,7 +1570,6 @@ function injectQuestStyles() {
       box-shadow: 0 1px 0 #2d5229;
     }
 
-    /* SERTIFIKAT ALA REFERENSI */
     .cert-outer {
       background: #fbf8eb;
       border: 3px solid #2d5229;
@@ -2370,13 +2423,14 @@ function renderFinalAward() {
           </div>
         </div>
 
-        <button type="button" class="small-button" id="celebrateAwardBtn" style="margin-top:16px;">💚 Rayakan Kemenangan!</button>
+        <button type="button" class="small-button" id="celebrateAwardBtn" style="margin-top:16px;">Rayakan kemenangan</button>
       </div>
     </div>
   `;
 
   document.getElementById("celebrateAwardBtn").onclick = () => {
     SFX.victoryFanfare();
+    spawnEmojiSprinkle(30);
     for (let i = 0; i < 16; i++) setTimeout(makeFloatingHeart, i * 65);
   };
 }
